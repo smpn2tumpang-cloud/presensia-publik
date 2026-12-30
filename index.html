@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Panduan Lengkap Presensia - Instalasi &amp; Panduan Pengguna</title>
-  <meta name="description" content="Panduan lengkap instalasi Ubuntu Server, Windows 10/11, Presensia v14.1, pengaturan Armbian STB, dan otomasi kiosk presensi SMP Negeri 2 Tumpang.">
+  <meta name="description" content="PRESENSIA | Aplikasi Presensi Siswa Berbasis Scan QR Code">
   <style>
     :root {
       --teal-deep: #0d4a50;
@@ -107,38 +107,6 @@
       border-left-color: #fcd34d;
     }
 
-    .progress-box {
-      margin-top: auto;
-      background: var(--teal-dark);
-      border: 1px solid rgba(255,255,255,0.12);
-      border-radius: 10px;
-      padding: 12px;
-      font-size: 12.5px;
-      color: #d5e9eb;
-    }
-    .progress-bar-track {
-      height: 8px;
-      background: rgba(255,255,255,0.14);
-      border-radius: 999px;
-      overflow: hidden;
-      margin: 8px 0 6px;
-    }
-    .progress-bar-fill {
-      height: 100%;
-      width: 0%;
-      background: #fcd34d;
-      transition: width 0.25s ease;
-    }
-    .btn-reset-prog {
-      background: transparent;
-      border: 1px solid rgba(255,255,255,0.28);
-      color: #e2f2f3;
-      border-radius: 6px;
-      padding: 4px 8px;
-      font-size: 11.5px;
-      cursor: pointer;
-    }
-    .btn-reset-prog:hover { background: rgba(255,255,255,0.12); }
 
     /* Mobile topbar */
     .mobile-bar {
@@ -158,7 +126,8 @@
       color: #fff;
       border: 1px solid rgba(255,255,255,0.25);
       border-radius: 8px;
-      padding: 7px 12px;
+      padding: 10px 14px;
+      min-height: 44px;
       font-size: 13px;
       font-weight: 600;
       cursor: pointer;
@@ -324,28 +293,6 @@
       font-size: 0.92em;
     }
 
-    /* Checklist items */
-    .check-row {
-      display: flex;
-      align-items: flex-start;
-      gap: 10px;
-      padding: 9px 12px;
-      margin: 10px 0 4px;
-      border: 1px solid var(--border);
-      border-radius: 9px;
-      background: #f8fbfb;
-      cursor: pointer;
-      font-size: 14px;
-    }
-    .check-row input[type="checkbox"] {
-      margin-top: 3px;
-      width: 17px;
-      height: 17px;
-      accent-color: var(--teal);
-      cursor: pointer;
-      flex-shrink: 0;
-    }
-    .check-row.done { background: var(--ok-bg); border-color: var(--ok-border); color: var(--ok-ink); }
 
     footer.page-foot {
       text-align: center;
@@ -356,6 +303,26 @@
       margin-top: 12px;
     }
 
+
+    a[href], button { cursor: pointer; }
+    .foot-links {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 6px 16px;
+      margin-bottom: 6px;
+      font-size: 13px;
+    }
+    .foot-links a {
+      color: var(--teal-deep);
+      font-weight: 600;
+      text-decoration: none;
+    }
+    .foot-links a:hover { text-decoration: underline; }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+    }
     button:focus-visible, a:focus-visible, input:focus-visible {
       outline: 2px solid var(--amber);
       outline-offset: 2px;
@@ -535,7 +502,7 @@
         </div>
         <div>
           <strong>PRESENSIA</strong>
-          <span>SMP Negeri 2 Tumpang</span>
+          <span>Presensi Berbasis QR Code</span>
         </div>
       </div>
 
@@ -559,20 +526,7 @@
           <li><a href="#user-4">U4. Rekap, Izin &amp; Wali Kelas</a></li>
           <li><a href="#user-5">U5. Sistem &amp; Rutinitas Harian</a></li>
         </ul>
-        <div class="nav-group-title">Publikasi</div>
-        <ul class="nav-list">
-          <li><a href="#github-pages">Upload ke GitHub Pages</a></li>
-        </ul>
       </nav>
-
-      <div class="progress-box">
-        <div><strong>Progres Pemasangan</strong></div>
-        <div class="progress-bar-track"><div class="progress-bar-fill" id="progFill"></div></div>
-        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
-          <span id="progText">0 / 10 selesai</span>
-          <button type="button" class="btn-reset-prog" id="resetProg">Reset</button>
-        </div>
-      </div>
     </aside>
 
     <main class="content">
@@ -634,7 +588,7 @@
           <div class="dl-card featured">
             <div class="dl-top">
               <span class="dl-badge">Rilis Utama</span>
-              <span class="dl-size">631 KB (ZIP)</span>
+              <span class="dl-size">636 KB (ZIP)</span>
             </div>
             <h3>Presensia v14.1 (Ubuntu &amp; Windows)</h3>
             <p>Paket lengkap server &amp; web aplikasi, skrip instalasi otomatis Ubuntu (<code class="inline">install_ubuntu.sh</code>), skrip Windows (<code class="inline">START_WINDOWS.bat</code>, <code class="inline">Presensi_Launcher.vbs</code>), dan backup terkompres.</p>
@@ -644,7 +598,7 @@
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
                 Download v14.1 (.zip)
               </a>
-              <button type="button" class="btn-sha" data-sha="3563747a5291e1ec9411716c2a116d39fc436e19c9dae92b00d9afe363fcf07e">Salin SHA-256</button>
+              <button type="button" class="btn-sha" data-sha="e1ceb6b6e3e4079cae50111aa8818ec245af0c664ec5df3f2871ce3b3c463b3a">Salin SHA-256</button>
             </div>
           </div>
 
@@ -745,8 +699,6 @@ sudo ufw allow 443/tcp
 sudo ufw --force enable
 sudo ufw status</pre>
         </div>
-
-        <label class="check-row"><input type="checkbox" data-check="c1"><span><strong>Ceklis 1:</strong> Ubuntu Server sudah punya IP statis, SSH aktif, zona waktu WIB, dan firewall menyala.</span></label>
       </section>
 
       <!-- BAB 2 -->
@@ -781,8 +733,6 @@ chmod +x install_ubuntu.sh scripts/backup_offsite.sh
           <pre>sudo systemctl status presensi-smpn2.service --no-pager
 sudo systemctl status nginx --no-pager</pre>
         </div>
-
-        <label class="check-row"><input type="checkbox" data-check="c2"><span><strong>Ceklis 2:</strong> Layanan <code class="inline">presensi-smpn2.service</code> dan <code class="inline">nginx</code> berstatus <em>active (running)</em>.</span></label>
 
         <h3>2.3 Aktivasi Lisensi Server</h3>
         <ol>
@@ -826,8 +776,6 @@ ssh opit@192.168.1.10 "sudo mv /home/opit/license.key /var/lib/presensia/license
 
 sudo systemctl restart presensi-smpn2.service</pre>
         </div>
-
-        <label class="check-row"><input type="checkbox" data-check="c3"><span><strong>Ceklis 3:</strong> Lisensi aktif, password admin sudah diganti, dan halaman Dashboard bisa dibuka lewat HTTPS.</span></label>
       </section>
 
       <!-- BAB 3 -->
@@ -882,8 +830,6 @@ timedatectl status</pre>
           <strong>Pastikan hasil cek `timedatectl status` menampilkan:</strong>
           <code class="inline">Time zone: Asia/Jakarta (WIB, +0700)</code>, <code class="inline">System clock synchronized: yes</code>, dan <code class="inline">NTP service: active</code>.
         </div>
-
-        <label class="check-row"><input type="checkbox" data-check="c4"><span><strong>Ceklis 4:</strong> Armbian sudah punya user <code class="inline">kiosk</code>, jaringan aktif, dan jam WIB tersinkron NTP otomatis.</span></label>
       </section>
 
       <!-- BAB 4 -->
@@ -975,9 +921,6 @@ EOF</pre>
           <li><strong>Scanner USB HID:</strong> cukup colokkan ke port USB STB, pilih tab <strong>USB / Manual</strong>, langsung siap pakai.</li>
           <li><strong>Token Pos (opsional):</strong> klik tombol kecil <strong>Token Pos</strong> di baris footer kanan bawah untuk menautkan perangkat pos gerbang resmi.</li>
         </ul>
-
-        <label class="check-row"><input type="checkbox" data-check="c5"><span><strong>Ceklis 5:</strong> Setelah reboot, STB otomatis menampilkan halaman scan fullscreen dan jam WIB akurat.</span></label>
-        <label class="check-row"><input type="checkbox" data-check="c6"><span><strong>Ceklis 6:</strong> Uji scan kartu QR pelajar berhasil dan tampil langsung di Dashboard server.</span></label>
       </section>
 
       <!-- BAB WINDOWS -->
@@ -1060,8 +1003,6 @@ py -3.12 --version</pre>
           </table>
         </div>
 
-        <label class="check-row"><input type="checkbox" data-check="c9"><span><strong>Ceklis 9:</strong> Python 3.12 terpasang, <code class="inline">Presensia_v14.1.zip</code> diekstrak ke <code class="inline">C:\Presensia\</code>, dan server berjalan di <code class="inline">http://localhost:3000</code>.</span></label>
-
         <h3>5.4 Cek Machine ID &amp; Pasang <code class="inline">license.key</code></h3>
         <p>Buka PowerShell di folder aplikasi lalu tampilkan Machine ID PC Windows:</p>
         <div class="code-card">
@@ -1115,8 +1056,6 @@ w32tm /query /status</pre>
           <li>Salin dan timpa file kode dari paket versi baru ke <code class="inline">C:\Presensia\presensi_smpn2_tumpang\</code> (lewati file database/rahasia di atas jika ikut ada di ZIP lama).</li>
           <li>Jalankan <code class="inline">START_WINDOWS.bat</code> sekali untuk memastikan paket Python terbaru terpasang dan database termigrasi otomatis.</li>
         </ol>
-
-        <label class="check-row"><input type="checkbox" data-check="c10"><span><strong>Ceklis 10:</strong> <code class="inline">license.key</code> terpasang, firewall port 3000 dibuka, jam WIB sinkron NTP, dan autostart Windows sudah diuji.</span></label>
       </section>
 
       <!-- BAB 6 -->
@@ -1159,8 +1098,6 @@ sudo systemctl start presensi-smpn2.service</pre>
             </tbody>
           </table>
         </div>
-
-        <label class="check-row"><input type="checkbox" data-check="c7"><span><strong>Ceklis 7:</strong> Backup <code class="inline">.tar.gz</code> berhasil dibuat dan sudah diuji coba dibuka/dipulihkan.</span></label>
       </section>
 
       <!-- PANDUAN PENGGUNA: U1 -->
@@ -1179,16 +1116,16 @@ sudo systemctl start presensi-smpn2.service</pre>
             </thead>
             <tbody>
               <tr><td>Dashboard Utama</td><td>Kelola</td><td>Kelola</td><td>Lihat</td><td>Lihat</td><td>Lihat</td></tr>
-              <tr><td>Data Siswa &amp; QR</td><td>Kelola</td><td>Kelola</td><td>Lihat</td><td>Lihat</td><td>&mdash;</td></tr>
-              <tr><td>Data Kelas &amp; Wali</td><td>Kelola</td><td>Lihat</td><td>&mdash;</td><td>&mdash;</td><td>&mdash;</td></tr>
-              <tr><td>Cetak Kartu QR</td><td>Kelola</td><td>Kelola</td><td>&mdash;</td><td>Kelola</td><td>&mdash;</td></tr>
-              <tr><td>Jadwal Kalender</td><td>Kelola</td><td>Kelola</td><td>&mdash;</td><td>&mdash;</td><td>&mdash;</td></tr>
+              <tr><td>Data Siswa &amp; QR</td><td>Kelola</td><td>Kelola</td><td>Lihat</td><td>Lihat</td><td>-</td></tr>
+              <tr><td>Data Kelas &amp; Wali</td><td>Kelola</td><td>Lihat</td><td>-</td><td>-</td><td>-</td></tr>
+              <tr><td>Cetak Kartu QR</td><td>Kelola</td><td>Kelola</td><td>-</td><td>Kelola</td><td>-</td></tr>
+              <tr><td>Jadwal Kalender</td><td>Kelola</td><td>Kelola</td><td>-</td><td>-</td><td>-</td></tr>
               <tr><td>Rekap &amp; Surat Panggilan</td><td>Kelola</td><td>Kelola</td><td>Kelola</td><td>Kelola</td><td>Lihat</td></tr>
-              <tr><td>Izin &amp; Sakit</td><td>Kelola</td><td>Kelola</td><td>Kelola</td><td>Kelola</td><td>&mdash;</td></tr>
-              <tr><td>Monitoring Wali Kelas</td><td>Kelola</td><td>Kelola</td><td>Kelola</td><td>Kelola</td><td>&mdash;</td></tr>
-              <tr><td>Manajemen User &amp; Role</td><td>Kelola</td><td>&mdash;</td><td>&mdash;</td><td>&mdash;</td><td>&mdash;</td></tr>
-              <tr><td>Pengaturan Sekolah</td><td>Kelola</td><td>Lihat</td><td>&mdash;</td><td>&mdash;</td><td>&mdash;</td></tr>
-              <tr><td>Backup &amp; Restore</td><td>Kelola</td><td>&mdash;</td><td>&mdash;</td><td>&mdash;</td><td>&mdash;</td></tr>
+              <tr><td>Izin &amp; Sakit</td><td>Kelola</td><td>Kelola</td><td>Kelola</td><td>Kelola</td><td>-</td></tr>
+              <tr><td>Monitoring Wali Kelas</td><td>Kelola</td><td>Kelola</td><td>Kelola</td><td>Kelola</td><td>-</td></tr>
+              <tr><td>Manajemen User &amp; Role</td><td>Kelola</td><td>-</td><td>-</td><td>-</td><td>-</td></tr>
+              <tr><td>Pengaturan Sekolah</td><td>Kelola</td><td>Lihat</td><td>-</td><td>-</td><td>-</td></tr>
+              <tr><td>Backup &amp; Restore</td><td>Kelola</td><td>-</td><td>-</td><td>-</td><td>-</td></tr>
             </tbody>
           </table>
         </div>
@@ -1353,36 +1290,14 @@ sudo systemctl start presensi-smpn2.service</pre>
         </div>
       </section>
 
-      <!-- GITHUB PAGES -->
-      <section class="chapter" id="github-pages">
-        <div class="chapter-head">
-          <div class="chapter-num">GH</div>
-          <h2>Cara Upload Halaman Panduan Ini ke GitHub Pages</h2>
-        </div>
-        <p>Halaman ini berdiri sendiri (1 file HTML penuh tanpa CDN eksternal), sehingga langsung siap dipakai di <strong>GitHub Pages</strong>:</p>
-        <ol>
-          <li>Buat repositori baru di GitHub (misalnya: <code class="inline">panduan-presensia</code>), pilih <strong>Public</strong>.</li>
-          <li>Ubah nama file HTML ini menjadi <strong><code class="inline">index.html</code></strong>, lalu unggah bersama folder <code class="inline">downloads/</code> agar tombol download langsung aktif:</li>
-        </ol>
-        <div class="code-card">
-          <div class="code-bar"><span>Struktur Folder Repositori GitHub Pages</span><button type="button" class="btn-copy">Salin</button></div>
-          <pre>index.html
-downloads/
-  Presensia_v14.1.zip
-  Buku_Panduan_Presensia_SMPN2_Tumpang_v14.pdf
-  Presensia_Native_Scanner_GitHub.zip</pre>
-        </div>
-        <p><em>Alternatif GitHub Releases:</em> jika Anda lebih suka menaruh file ZIP di menu <strong>Releases</strong>, cukup ganti nilai <code class="inline">href="downloads/..."</code> pada tombol download di atas dengan URL rilis GitHub Anda.</p>
-        <ol start="3">
-          <li>Buka menu <strong>Settings &rarr; Pages</strong> di repositori GitHub.</li>
-          <li>Pada bagian <em>Build and deployment</em>, pilih Source: <strong>Deploy from a branch</strong>, Branch: <strong><code class="inline">main</code></strong>, Folder: <strong><code class="inline">/ (root)</code></strong>, lalu klik <strong>Save</strong>.</li>
-          <li>Tunggu sekitar 1 menit; website panduan siap diakses di alamat <code class="inline">https://USERNAME.github.io/panduan-presensia/</code>.</li>
-        </ol>
-        <label class="check-row"><input type="checkbox" data-check="c8"><span><strong>Ceklis 8:</strong> Panduan sudah diunggah sebagai <code class="inline">index.html</code> di GitHub Pages.</span></label>
-      </section>
-
       <footer class="page-foot">
-        © 2026 opit_espero - Hak Cipta Dilindungi
+        <div class="foot-links">
+          <span>Dibuat oleh <strong>Fitri Yulianto (opit_espero)</strong></span>
+          <a href="https://wa.me/6285755900175" target="_blank" rel="noopener noreferrer">WhatsApp: 085755900175</a>
+          <a href="https://instagram.com/opit_espero" target="_blank" rel="noopener noreferrer">Instagram: @opit_espero</a>
+          <a href="mailto:antovia23@gmail.com">antovia23@gmail.com</a>
+        </div>
+        <div>© 2026 opit_espero - Hak Cipta Dilindungi</div>
       </footer>
     </main>
   </div>
@@ -1401,6 +1316,13 @@ downloads/
           sidebar.classList.remove('open');
           menuBtn.setAttribute('aria-expanded', 'false');
         });
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && sidebar.classList.contains('open')) {
+          sidebar.classList.remove('open');
+          menuBtn.setAttribute('aria-expanded', 'false');
+          menuBtn.focus();
+        }
       });
     }
 
@@ -1452,43 +1374,6 @@ downloads/
       document.body.removeChild(ta);
       cb();
     }
-
-    // Persistent checklist progress tracker
-    const STORAGE_KEY = 'presensia_install_checklist_v141';
-    const checks = Array.from(document.querySelectorAll('input[data-check]'));
-    const progFill = document.getElementById('progFill');
-    const progText = document.getElementById('progText');
-
-    function loadProgress() {
-      let saved = {};
-      try { saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'); } catch (_) {}
-      checks.forEach(ch => {
-        ch.checked = !!saved[ch.dataset.check];
-        ch.closest('.check-row').classList.toggle('done', ch.checked);
-      });
-      updateProgressUI();
-    }
-    function saveProgress() {
-      const data = {};
-      checks.forEach(ch => {
-        data[ch.dataset.check] = ch.checked;
-        ch.closest('.check-row').classList.toggle('done', ch.checked);
-      });
-      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(data)); } catch (_) {}
-      updateProgressUI();
-    }
-    function updateProgressUI() {
-      const done = checks.filter(c => c.checked).length;
-      const pct = checks.length ? Math.round((done / checks.length) * 100) : 0;
-      progFill.style.width = pct + '%';
-      progText.textContent = `${done} / ${checks.length} selesai`;
-    }
-    checks.forEach(ch => ch.addEventListener('change', saveProgress));
-    document.getElementById('resetProg').addEventListener('click', () => {
-      checks.forEach(c => c.checked = false);
-      saveProgress();
-    });
-    loadProgress();
 
     // Active section highlight in sidebar
     const navLinks = Array.from(document.querySelectorAll('.nav-list a'));
