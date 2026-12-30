@@ -375,6 +375,145 @@
       main.content { padding: 18px 16px 40px; }
       section.chapter { padding: 18px; scroll-margin-top: 66px; }
     }
+
+    /* Download section & cards */
+    .hero-actions {
+      margin-top: 18px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .hero-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 18px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 700;
+      text-decoration: none;
+      transition: transform 0.12s ease, background 0.15s ease;
+    }
+    .hero-btn-primary {
+      background: #ffffff;
+      color: var(--teal-dark);
+    }
+    .hero-btn-primary:hover { background: #e6f2f2; transform: translateY(-1px); }
+    .hero-btn-secondary {
+      background: rgba(255,255,255,0.14);
+      color: #ffffff;
+      border: 1px solid rgba(255,255,255,0.28);
+    }
+    .hero-btn-secondary:hover { background: rgba(255,255,255,0.24); }
+
+    .dl-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(245px, 1fr));
+      gap: 14px;
+      margin: 14px 0;
+    }
+    .dl-card {
+      display: flex;
+      flex-direction: column;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      background: #f9fcfc;
+      gap: 10px;
+    }
+    .dl-card.featured {
+      border-color: var(--teal);
+      background: linear-gradient(180deg, #f0f9f9 0%, #ffffff 100%);
+      box-shadow: 0 4px 14px rgba(13, 74, 80, 0.08);
+    }
+    .dl-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .dl-badge {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: var(--teal-soft);
+      color: var(--teal-deep);
+    }
+    .dl-card.featured .dl-badge {
+      background: var(--teal);
+      color: #fff;
+    }
+    .dl-size {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+    .dl-card h3 {
+      margin: 0 !important;
+      font-size: 15.5px !important;
+      color: var(--teal-dark) !important;
+    }
+    .dl-card p {
+      margin: 0 !important;
+      font-size: 13.5px;
+      color: var(--muted) !important;
+      flex: 1;
+    }
+    .dl-file {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12px;
+      color: var(--teal-deep);
+      background: #e9f2f3;
+      padding: 5px 8px;
+      border-radius: 6px;
+      word-break: break-all;
+    }
+    .dl-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      margin-top: 2px;
+    }
+    .dl-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 9px 14px;
+      border-radius: 8px;
+      font-size: 13.5px;
+      font-weight: 700;
+      text-decoration: none;
+      cursor: pointer;
+      border: 1px solid transparent;
+    }
+    .dl-btn-primary {
+      background: var(--teal-deep);
+      color: #fff;
+    }
+    .dl-btn-primary:hover { background: var(--teal-dark); }
+    .dl-btn-outline {
+      background: #fff;
+      color: var(--teal-deep);
+      border-color: var(--border);
+    }
+    .dl-btn-outline:hover { background: var(--teal-soft); }
+    .btn-sha {
+      background: transparent;
+      border: 1px dashed var(--border);
+      color: var(--muted);
+      border-radius: 6px;
+      padding: 5px 8px;
+      font-size: 11.5px;
+      cursor: pointer;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      text-align: center;
+    }
+    .btn-sha:hover { border-color: var(--teal); color: var(--teal-deep); background: #fff; }
+    .btn-sha.copied { background: var(--ok-bg); border-color: var(--ok-border); color: var(--ok-ink); }
   </style>
 </head>
 <body>
@@ -404,6 +543,7 @@
         <div class="nav-group-title">Tahap Instalasi</div>
         <ul class="nav-list">
           <li><a href="#ringkasan">Gambaran Arsitektur</a></li>
+          <li><a href="#download">Download Paket Aplikasi</a></li>
           <li><a href="#bab-1">1. Instalasi Ubuntu Server</a></li>
           <li><a href="#bab-2">2. Instalasi Presensia v14.1</a></li>
           <li><a href="#bab-3">3. Setting Armbian (STB)</a></li>
@@ -447,6 +587,13 @@
           <span class="meta-pill">Panduan Pengguna Sekolah</span>
           <span class="meta-pill">100% LAN Offline Ready</span>
         </div>
+        <div class="hero-actions">
+          <a href="#download" class="hero-btn hero-btn-primary">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            Download Presensia v14.1
+          </a>
+          <a href="#user-1" class="hero-btn hero-btn-secondary">Lihat Panduan Pengguna</a>
+        </div>
       </div>
 
       <!-- GAMBARAN ARSITEKTUR -->
@@ -472,6 +619,71 @@
         <div class="callout warn">
           <strong>Penting soal Lisensi &amp; Keamanan</strong>
           File kunci pembuat lisensi (<code class="inline">private_key.pem</code>) hanya disimpan di <strong>PC pribadi admin</strong>, jangan pernah disalin ke Ubuntu Server atau STB. Di server hanya diletakkan hasil jadinya yaitu <code class="inline">license.key</code>.
+        </div>
+      </section>
+
+      <!-- DOWNLOAD PAKET APLIKASI -->
+      <section class="chapter" id="download">
+        <div class="chapter-head">
+          <div class="chapter-num">DL</div>
+          <h2>Download Paket Aplikasi &amp; Dokumen Resmi</h2>
+        </div>
+        <p>Unduh paket resmi <strong>Presensia v14.1</strong> yang sudah bersih dan siap dipasang di Ubuntu Server maupun Windows 10/11. Seluruh tautan di bawah mengarah ke folder <code class="inline">downloads/</code> pada repositori GitHub Pages yang sama dengan halaman ini.</p>
+
+        <div class="dl-grid">
+          <div class="dl-card featured">
+            <div class="dl-top">
+              <span class="dl-badge">Rilis Utama</span>
+              <span class="dl-size">631 KB (ZIP)</span>
+            </div>
+            <h3>Presensia v14.1 (Ubuntu &amp; Windows)</h3>
+            <p>Paket lengkap server &amp; web aplikasi, skrip instalasi otomatis Ubuntu (<code class="inline">install_ubuntu.sh</code>), skrip Windows (<code class="inline">START_WINDOWS.bat</code>, <code class="inline">Presensi_Launcher.vbs</code>), dan backup terkompres.</p>
+            <div class="dl-file">Presensia_v14.1.zip</div>
+            <div class="dl-actions">
+              <a class="dl-btn dl-btn-primary" href="downloads/Presensia_v14.1.zip" download>
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                Download v14.1 (.zip)
+              </a>
+              <button type="button" class="btn-sha" data-sha="3563747a5291e1ec9411716c2a116d39fc436e19c9dae92b00d9afe363fcf07e">Salin SHA-256</button>
+            </div>
+          </div>
+
+          <div class="dl-card">
+            <div class="dl-top">
+              <span class="dl-badge">Buku PDF</span>
+              <span class="dl-size">1,7 MB (PDF)</span>
+            </div>
+            <h3>Buku Panduan Pengguna (19 Hal.)</h3>
+            <p>Versi cetak PDF ramah staf sekolah untuk Admin, Kesiswaan, BK, Wali Kelas, dan petugas piket (kompatibel Nitro Pro &amp; Adobe Reader).</p>
+            <div class="dl-file">Buku_Panduan_Presensia_SMPN2_Tumpang_v14.pdf</div>
+            <div class="dl-actions">
+              <a class="dl-btn dl-btn-outline" href="downloads/Buku_Panduan_Presensia_SMPN2_Tumpang_v14.pdf" download>
+                Download Panduan PDF
+              </a>
+              <button type="button" class="btn-sha" data-sha="b4bb5427833c2cb3048ae0d4346b4f45ed4305299485408bb8b3343280cf88d4">Salin SHA-256</button>
+            </div>
+          </div>
+
+          <div class="dl-card">
+            <div class="dl-top">
+              <span class="dl-badge">Pendukung</span>
+              <span class="dl-size">12 KB (ZIP)</span>
+            </div>
+            <h3>Source Native Scanner Android</h3>
+            <p>Proyek pendamping scanner QR native Android untuk pos piket HP bila ingin membangun APK pemindai terpisah melalui GitHub Actions.</p>
+            <div class="dl-file">Presensia_Native_Scanner_GitHub.zip</div>
+            <div class="dl-actions">
+              <a class="dl-btn dl-btn-outline" href="downloads/Presensia_Native_Scanner_GitHub.zip" download>
+                Download Native Scanner
+              </a>
+              <button type="button" class="btn-sha" data-sha="08516c4c6e0295a9ad3785a3bceb9efbbacd36e8f0e9d113ede2bcb551c6d0e2">Salin SHA-256</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="callout warn">
+          <strong>Keamanan Repositori Publik GitHub</strong>
+          Jangan pernah mengunggah <code class="inline">Presensia_License_Generator.zip</code>, <code class="inline">private_key.pem</code>, <code class="inline">absensi.db</code>, atau <code class="inline">license.key</code> sekolah ke repositori GitHub publik. Simpan generator lisensi hanya di komputer pribadi admin.
         </div>
       </section>
 
@@ -1150,7 +1362,18 @@ sudo systemctl start presensi-smpn2.service</pre>
         <p>Halaman ini berdiri sendiri (1 file HTML penuh tanpa CDN eksternal), sehingga langsung siap dipakai di <strong>GitHub Pages</strong>:</p>
         <ol>
           <li>Buat repositori baru di GitHub (misalnya: <code class="inline">panduan-presensia</code>), pilih <strong>Public</strong>.</li>
-          <li>Ubah nama file HTML ini menjadi <strong><code class="inline">index.html</code></strong>, lalu unggah ke repositori tersebut.</li>
+          <li>Ubah nama file HTML ini menjadi <strong><code class="inline">index.html</code></strong>, lalu unggah bersama folder <code class="inline">downloads/</code> agar tombol download langsung aktif:</li>
+        </ol>
+        <div class="code-card">
+          <div class="code-bar"><span>Struktur Folder Repositori GitHub Pages</span><button type="button" class="btn-copy">Salin</button></div>
+          <pre>index.html
+downloads/
+  Presensia_v14.1.zip
+  Buku_Panduan_Presensia_SMPN2_Tumpang_v14.pdf
+  Presensia_Native_Scanner_GitHub.zip</pre>
+        </div>
+        <p><em>Alternatif GitHub Releases:</em> jika Anda lebih suka menaruh file ZIP di menu <strong>Releases</strong>, cukup ganti nilai <code class="inline">href="downloads/..."</code> pada tombol download di atas dengan URL rilis GitHub Anda.</p>
+        <ol start="3">
           <li>Buka menu <strong>Settings &rarr; Pages</strong> di repositori GitHub.</li>
           <li>Pada bagian <em>Build and deployment</em>, pilih Source: <strong>Deploy from a branch</strong>, Branch: <strong><code class="inline">main</code></strong>, Folder: <strong><code class="inline">/ (root)</code></strong>, lalu klik <strong>Save</strong>.</li>
           <li>Tunggu sekitar 1 menit; website panduan siap diakses di alamat <code class="inline">https://USERNAME.github.io/panduan-presensia/</code>.</li>
@@ -1196,6 +1419,24 @@ sudo systemctl start presensi-smpn2.service</pre>
           navigator.clipboard.writeText(text).then(markDone).catch(() => fallbackCopy(text, markDone));
         } else {
           fallbackCopy(text, markDone);
+        }
+      });
+    });
+
+    // Copy SHA-256 checksum buttons
+    document.querySelectorAll('.btn-sha').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const hash = btn.dataset.sha || '';
+        const markDone = () => {
+          const orig = btn.textContent;
+          btn.textContent = 'SHA-256 Tersalin!';
+          btn.classList.add('copied');
+          setTimeout(() => { btn.textContent = orig; btn.classList.remove('copied'); }, 1600);
+        };
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(hash).then(markDone).catch(() => fallbackCopy(hash, markDone));
+        } else {
+          fallbackCopy(hash, markDone);
         }
       });
     });
