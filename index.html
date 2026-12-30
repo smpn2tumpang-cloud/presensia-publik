@@ -1,0 +1,1267 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Panduan Lengkap Presensia - Instalasi &amp; Panduan Pengguna</title>
+  <meta name="description" content="Panduan lengkap instalasi Ubuntu Server, Windows 10/11, Presensia v14.1, pengaturan Armbian STB, dan otomasi kiosk presensi SMP Negeri 2 Tumpang.">
+  <style>
+    :root {
+      --teal-deep: #0d4a50;
+      --teal-dark: #0a3c41;
+      --teal: #0f5c63;
+      --teal-soft: #e6f2f2;
+      --amber: #d97706;
+      --amber-soft: #fff8eb;
+      --amber-border: #f5d08a;
+      --bg: #f4f7f8;
+      --card: #ffffff;
+      --border: #d4e0e2;
+      --ink: #16242a;
+      --muted: #4b6067;
+      --code-bg: #102428;
+      --code-ink: #e5f2f3;
+      --ok-bg: #ecfdf5;
+      --ok-ink: #065f46;
+      --ok-border: #a7f3d0;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.6;
+      font-size: 15.5px;
+    }
+
+    /* Layout */
+    .shell {
+      display: grid;
+      grid-template-columns: 280px minmax(0, 1fr);
+      min-height: 100vh;
+    }
+
+    /* Sidebar */
+    aside.sidebar {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+      background: var(--teal-deep);
+      color: #e2f2f3;
+      padding: 20px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      border-right: 1px solid var(--teal-dark);
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid rgba(255,255,255,0.14);
+    }
+    .brand-mark {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background: #ffffff;
+      color: var(--teal-deep);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .brand strong { display: block; font-size: 15px; color: #fff; letter-spacing: 0.02em; }
+    .brand span { display: block; font-size: 12px; color: #b7d7da; }
+
+    .nav-group-title {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #a7cbd0;
+      margin: 12px 10px 6px;
+    }
+    .nav-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 3px; }
+    .nav-list a {
+      display: block;
+      padding: 8px 10px;
+      border-radius: 8px;
+      color: #d5e9eb;
+      text-decoration: none;
+      font-size: 13.5px;
+      font-weight: 500;
+      border-left: 3px solid transparent;
+      transition: background 0.15s, color 0.15s;
+    }
+    .nav-list a:hover { background: rgba(255,255,255,0.10); color: #fff; }
+    .nav-list a.active {
+      background: rgba(255,255,255,0.15);
+      color: #fff;
+      font-weight: 600;
+      border-left-color: #fcd34d;
+    }
+
+    .progress-box {
+      margin-top: auto;
+      background: var(--teal-dark);
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 10px;
+      padding: 12px;
+      font-size: 12.5px;
+      color: #d5e9eb;
+    }
+    .progress-bar-track {
+      height: 8px;
+      background: rgba(255,255,255,0.14);
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 8px 0 6px;
+    }
+    .progress-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: #fcd34d;
+      transition: width 0.25s ease;
+    }
+    .btn-reset-prog {
+      background: transparent;
+      border: 1px solid rgba(255,255,255,0.28);
+      color: #e2f2f3;
+      border-radius: 6px;
+      padding: 4px 8px;
+      font-size: 11.5px;
+      cursor: pointer;
+    }
+    .btn-reset-prog:hover { background: rgba(255,255,255,0.12); }
+
+    /* Mobile topbar */
+    .mobile-bar {
+      display: none;
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: var(--teal-deep);
+      color: #fff;
+      padding: 10px 16px;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--teal-dark);
+    }
+    .mobile-toggle {
+      background: rgba(255,255,255,0.14);
+      color: #fff;
+      border: 1px solid rgba(255,255,255,0.25);
+      border-radius: 8px;
+      padding: 7px 12px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    /* Main Content */
+    main.content {
+      padding: 28px 36px 56px;
+      max-width: 980px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    .hero {
+      background: linear-gradient(115deg, #0a3c41 0%, #0f5c63 100%);
+      color: #fff;
+      border-radius: 16px;
+      padding: 28px 30px;
+      margin-bottom: 26px;
+    }
+    .hero h1 { margin: 0 0 8px; font-size: clamp(22px, 3vw, 30px); line-height: 1.2; }
+    .hero p { margin: 0; color: #e2f2f3; max-width: 68ch; font-size: 15px; }
+    .hero-meta {
+      margin-top: 16px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .meta-pill {
+      background: rgba(255,255,255,0.14);
+      border: 1px solid rgba(255,255,255,0.24);
+      border-radius: 999px;
+      padding: 4px 12px;
+      font-size: 12.5px;
+      color: #fff;
+      font-weight: 600;
+    }
+
+    section.chapter {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 24px 26px;
+      margin-bottom: 22px;
+      scroll-margin-top: 20px;
+    }
+    .chapter-head {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding-bottom: 12px;
+      margin-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+    .chapter-num {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      background: var(--teal-soft);
+      color: var(--teal-deep);
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      font-size: 15px;
+    }
+    section.chapter h2 { margin: 0; font-size: 20px; color: var(--teal-dark); }
+    section.chapter h3 { margin: 20px 0 8px; font-size: 16px; color: var(--ink); }
+    section.chapter p { margin: 0 0 10px; color: var(--ink); }
+    section.chapter ul, section.chapter ol { margin: 6px 0 12px 20px; padding: 0; }
+    section.chapter li { margin-bottom: 6px; }
+
+    /* Info / Warning callouts */
+    .callout {
+      border-radius: 10px;
+      padding: 13px 16px;
+      margin: 14px 0;
+      font-size: 14px;
+      border: 1px solid var(--border);
+      background: var(--teal-soft);
+      color: var(--teal-dark);
+    }
+    .callout.warn {
+      background: var(--amber-soft);
+      border-color: var(--amber-border);
+      color: #7c3f00;
+    }
+    .callout.ok {
+      background: var(--ok-bg);
+      border-color: var(--ok-border);
+      color: var(--ok-ink);
+    }
+    .callout strong { display: block; margin-bottom: 2px; }
+
+    /* Tables */
+    .table-wrap { overflow-x: auto; margin: 12px 0; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+    }
+    th, td {
+      text-align: left;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+    th {
+      background: #f0f6f6;
+      color: var(--teal-dark);
+      font-weight: 700;
+      font-size: 13px;
+    }
+
+    /* Code blocks with copy button */
+    .code-card {
+      margin: 12px 0 16px;
+      border-radius: 10px;
+      overflow: hidden;
+      background: var(--code-bg);
+      border: 1px solid #1e3b42;
+    }
+    .code-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 7px 12px;
+      background: #0c1b1f;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+      font-size: 12px;
+      color: #9ec3c7;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+    .btn-copy {
+      background: rgba(255,255,255,0.12);
+      color: #e5f2f3;
+      border: 1px solid rgba(255,255,255,0.22);
+      border-radius: 6px;
+      padding: 3px 10px;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .btn-copy:hover { background: rgba(255,255,255,0.22); }
+    .btn-copy.copied { background: #059669; border-color: #10b981; color: #fff; }
+    pre {
+      margin: 0;
+      padding: 14px 16px;
+      overflow-x: auto;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 13px;
+      line-height: 1.55;
+      color: var(--code-ink);
+    }
+    code.inline {
+      background: #e9f1f2;
+      color: #0d4a50;
+      padding: 1px 6px;
+      border-radius: 5px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.92em;
+    }
+
+    /* Checklist items */
+    .check-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 9px 12px;
+      margin: 10px 0 4px;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      background: #f8fbfb;
+      cursor: pointer;
+      font-size: 14px;
+    }
+    .check-row input[type="checkbox"] {
+      margin-top: 3px;
+      width: 17px;
+      height: 17px;
+      accent-color: var(--teal);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .check-row.done { background: var(--ok-bg); border-color: var(--ok-border); color: var(--ok-ink); }
+
+    footer.page-foot {
+      text-align: center;
+      color: var(--muted);
+      font-size: 13px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border);
+      margin-top: 12px;
+    }
+
+    button:focus-visible, a:focus-visible, input:focus-visible {
+      outline: 2px solid var(--amber);
+      outline-offset: 2px;
+    }
+
+    @media (max-width: 900px) {
+      .shell { grid-template-columns: 1fr; }
+      .mobile-bar { display: flex; }
+      aside.sidebar {
+        display: none;
+        position: fixed;
+        inset: 52px 0 0 0;
+        height: calc(100vh - 52px);
+        z-index: 35;
+      }
+      aside.sidebar.open { display: flex; }
+      main.content { padding: 18px 16px 40px; }
+      section.chapter { padding: 18px; scroll-margin-top: 66px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="mobile-bar">
+    <strong>Panduan Presensia v14.1</strong>
+    <button type="button" class="mobile-toggle" id="menuToggle" aria-expanded="false" aria-controls="sidebarNav">Daftar Isi</button>
+  </div>
+
+  <div class="shell">
+    <aside class="sidebar" id="sidebarNav" aria-label="Navigasi Panduan">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="7" height="7" rx="1"/>
+            <rect x="14" y="3" width="7" height="7" rx="1"/>
+            <rect x="3" y="14" width="7" height="7" rx="1"/>
+            <path d="M14 14h3v3h-3zM20 14v3M14 20h7"/>
+          </svg>
+        </div>
+        <div>
+          <strong>PRESENSIA</strong>
+          <span>SMP Negeri 2 Tumpang</span>
+        </div>
+      </div>
+
+      <nav>
+        <div class="nav-group-title">Tahap Instalasi</div>
+        <ul class="nav-list">
+          <li><a href="#ringkasan">Gambaran Arsitektur</a></li>
+          <li><a href="#bab-1">1. Instalasi Ubuntu Server</a></li>
+          <li><a href="#bab-2">2. Instalasi Presensia v14.1</a></li>
+          <li><a href="#bab-3">3. Setting Armbian (STB)</a></li>
+          <li><a href="#bab-4">4. Kiosk Otomatis di Armbian</a></li>
+          <li><a href="#bab-windows">5. Instalasi di Windows</a></li>
+          <li><a href="#bab-5">6. Pemeliharaan &amp; Kendala Umum</a></li>
+        </ul>
+        <div class="nav-group-title">Panduan Pengguna</div>
+        <ul class="nav-list">
+          <li><a href="#user-1">U1. Hak Akses &amp; Login</a></li>
+          <li><a href="#user-2">U2. Layar Scan Publik (Kiosk)</a></li>
+          <li><a href="#user-3">U3. Dashboard &amp; Master Data</a></li>
+          <li><a href="#user-4">U4. Rekap, Izin &amp; Wali Kelas</a></li>
+          <li><a href="#user-5">U5. Sistem &amp; Rutinitas Harian</a></li>
+        </ul>
+        <div class="nav-group-title">Publikasi</div>
+        <ul class="nav-list">
+          <li><a href="#github-pages">Upload ke GitHub Pages</a></li>
+        </ul>
+      </nav>
+
+      <div class="progress-box">
+        <div><strong>Progres Pemasangan</strong></div>
+        <div class="progress-bar-track"><div class="progress-bar-fill" id="progFill"></div></div>
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+          <span id="progText">0 / 10 selesai</span>
+          <button type="button" class="btn-reset-prog" id="resetProg">Reset</button>
+        </div>
+      </div>
+    </aside>
+
+    <main class="content">
+      <div class="hero" id="ringkasan">
+        <h1>Panduan Instalasi Server &amp; Kiosk Presensia</h1>
+        <p>Panduan praktis langkah demi langkah untuk menyiapkan <strong>Ubuntu Server</strong>, memasang <strong>Presensia v14.1</strong> di Linux maupun <strong>Windows 10 / 11</strong>, mengatur <strong>Armbian di STB</strong>, dan membuat layar kiosk gerbang berjalan otomatis setiap kali listrik menyala.</p>
+        <div class="hero-meta">
+          <span class="meta-pill">Presensia v14.1</span>
+          <span class="meta-pill">Ubuntu Server 22.04 / 24.04 LTS</span>
+          <span class="meta-pill">Windows 10 / 11</span>
+          <span class="meta-pill">Armbian STB Kiosk</span>
+          <span class="meta-pill">Panduan Pengguna Sekolah</span>
+          <span class="meta-pill">100% LAN Offline Ready</span>
+        </div>
+      </div>
+
+      <!-- GAMBARAN ARSITEKTUR -->
+      <section class="chapter">
+        <div class="chapter-head">
+          <div class="chapter-num">i</div>
+          <h2>Gambaran Arsitektur &amp; Alamat Contoh</h2>
+        </div>
+        <p>Supaya seluruh perintah di bawah mudah diikuti, panduan ini memakai contoh alamat jaringan lokal berikut. Ganti angkanya sesuai kondisi jaringan sekolah Anda:</p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Perangkat</th><th>Peran</th><th>Contoh IP Statis</th><th>Sistem Operasi</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><strong>Server Utama</strong></td><td>Database, aplikasi web Presensia, Nginx HTTPS, backup otomatis</td><td><code class="inline">192.168.1.10</code></td><td>Ubuntu Server 22.04 / 24.04 LTS</td></tr>
+              <tr><td><strong>STB Gerbang (Kiosk)</strong></td><td>Menampilkan layar scan QR fullscreen &amp; membaca scanner USB</td><td><code class="inline">192.168.1.21</code></td><td>Armbian (Debian/Ubuntu)</td></tr>
+              <tr><td><strong>PC / Laptop Petugas</strong></td><td>Akses Dashboard, Rekap, Cetak Kartu QR, Pengaturan</td><td>DHCP</td><td>Windows / Linux / macOS</td></tr>
+              <tr><td><strong>HP Guru / Piket</strong></td><td>Scan QR darurat (via browser HTTPS atau Native APK)</td><td>DHCP WiFi</td><td>Android / iOS</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="callout warn">
+          <strong>Penting soal Lisensi &amp; Keamanan</strong>
+          File kunci pembuat lisensi (<code class="inline">private_key.pem</code>) hanya disimpan di <strong>PC pribadi admin</strong>, jangan pernah disalin ke Ubuntu Server atau STB. Di server hanya diletakkan hasil jadinya yaitu <code class="inline">license.key</code>.
+        </div>
+      </section>
+
+      <!-- BAB 1 -->
+      <section class="chapter" id="bab-1">
+        <div class="chapter-head">
+          <div class="chapter-num">1</div>
+          <h2>Instalasi Ubuntu Server</h2>
+        </div>
+        <p>Gunakan komputer mini/PC server dengan minimal <strong>RAM 4 GB</strong>, <strong>SSD 120 GB</strong>, dan kabel LAN (hindari WiFi untuk server utama agar koneksi stabil).</p>
+
+        <h3>1.1 Siapkan Media Instalasi</h3>
+        <ol>
+          <li>Unduh file ISO <strong>Ubuntu Server 22.04 LTS</strong> atau <strong>24.04 LTS</strong> dari situs resmi Ubuntu.</li>
+          <li>Buat flashdisk bootable menggunakan <strong>Rufus</strong> atau <strong>BalenaEtcher</strong>.</li>
+          <li>Colokkan flashdisk ke komputer server, nyalakan, lalu tekan tombol boot menu (<code class="inline">F12</code>, <code class="inline">F11</code>, atau <code class="inline">Esc</code>) dan pilih flashdisk.</li>
+        </ol>
+
+        <h3>1.2 Pilihan Saat Proses Instalasi</h3>
+        <ul>
+          <li><strong>Language &amp; Keyboard:</strong> pilih <em>English</em> / <em>English (US)</em>.</li>
+          <li><strong>Type of install:</strong> pilih <em>Ubuntu Server</em> (default).</li>
+          <li><strong>Network connections:</strong> pilih port LAN, ubah <em>IPv4 Method</em> dari DHCP ke <strong>Manual</strong>. Contoh isi:
+            <ul>
+              <li>Subnet: <code class="inline">192.168.1.0/24</code></li>
+              <li>Address: <code class="inline">192.168.1.10</code></li>
+              <li>Gateway: <code class="inline">192.168.1.1</code></li>
+              <li>Name servers: <code class="inline">8.8.8.8, 1.1.1.1</code></li>
+            </ul>
+          </li>
+          <li><strong>Storage:</strong> gunakan seluruh SSD (<em>Use an entire disk</em>), tanpa perlu partisi rumit.</li>
+          <li><strong>Profile setup:</strong> isi nama server (mis. <code class="inline">presensia-srv</code>), username (mis. <code class="inline">opit</code>), dan password yang kuat.</li>
+          <li><strong>SSH Setup:</strong> <strong>centang</strong> <em>Install OpenSSH server</em> agar server bisa dikendalikan dari laptop lewat terminal.</li>
+          <li>Tunggu proses selesai, cabut flashdisk, lalu pilih <strong>Reboot Now</strong>.</li>
+        </ul>
+
+        <h3>1.3 Pembaruan Awal, Zona Waktu &amp; Firewall</h3>
+        <p>Masuk ke server dari laptop Anda menggunakan SSH (ganti <code class="inline">opit</code> dan IP jika berbeda):</p>
+        <div class="code-card">
+          <div class="code-bar"><span>Terminal Laptop - Login SSH ke Server</span><button type="button" class="btn-copy">Salin</button></div>
+          <pre>ssh opit@192.168.1.10</pre>
+        </div>
+
+        <p>Setelah masuk, perbarui sistem, atur zona waktu ke <strong>WIB (Asia/Jakarta)</strong>, aktifkan sinkronisasi jam otomatis (NTP), dan pasang firewall:</p>
+        <div class="code-card">
+          <div class="code-bar"><span>Ubuntu Server - Update Sistem, WIB &amp; NTP</span><button type="button" class="btn-copy">Salin</button></div>
+          <pre>sudo apt update && sudo apt upgrade -y
+sudo apt install -y unzip curl rsync ufw
+sudo timedatectl set-timezone Asia/Jakarta
+sudo timedatectl set-ntp true
+timedatectl status</pre>
+        </div>
+
+        <div class="code-card">
+          <div class="code-bar"><span>Ubuntu Server - Aktifkan Firewall Dasar</span><button type="button" class="btn-copy">Salin</button></div>
+          <pre>sudo ufw allow OpenSSH
+sudo ufw allow 80/tcp
+sudo ufw allow 443/tcp
+sudo ufw --force enable
+sudo ufw status</pre>
+        </div>
+
+        <label class="check-row"><input type="checkbox" data-check="c1"><span><strong>Ceklis 1:</strong> Ubuntu Server sudah punya IP statis, SSH aktif, zona waktu WIB, dan firewall menyala.</span></label>
+      </section>
+
+      <!-- BAB 2 -->
+      <section class="chapter" id="bab-2">
+        <div class="chapter-head">
+          <div class="chapter-num">2</div>
+          <h2>Instalasi Aplikasi Presensia v14.1 di Ubuntu Server</h2>
+        </div>
+        <p>Pada versi <strong>14.1</strong>, paket aplikasi sudah bersih dari file database lama dan rahasia. Skrip instalasi otomatis akan membuat user layanan khusus (<code class="inline">presensia</code>), memisahkan data ke <code class="inline">/var/lib/presensia</code>, membuat kunci rahasia acak, memasang layanan otomatis, dan mengatur Nginx HTTPS (batas unggah <code class="inline">110 MB</code>).</p>
+
+        <h3>2.1 Kirim File Paket ke Server</h3>
+        <p>Jalankan perintah ini di <strong>Terminal / PowerShell laptop Anda</strong> pada folder tempat file <code class="inline">Presensia_v14.1.zip</code> berada:</p>
+        <div class="code-card">
+          <div class="code-bar"><span>Laptop - Upload ZIP ke Ubuntu Server</span><button type="button" class="btn-copy">Salin</button></div>
+          <pre>scp Presensia_v14.1.zip opit@192.168.1.10:/home/opit/</pre>
+        </div>
+
+        <h3>2.2 Ekstrak &amp; Jalankan Skrip Instalasi Otomatis</h3>
+        <p>Kembali ke SSH Ubuntu Server, ekstrak file ke folder aplikasi lalu jalankan <code class="inline">install_ubuntu.sh</code>:</p>
+        <div class="code-card">
+          <div class="code-bar"><span>Ubuntu Server - Ekstrak &amp; Instal Presensia v14.1</span><button type="button" class="btn-copy">Salin</button></div>
+          <pre>cd /home/opit
+unzip -o Presensia_v14.1.zip -d /home/opit/
+cd /home/opit/presensi_smpn2_tumpang
+chmod +x install_ubuntu.sh scripts/backup_offsite.sh
+./install_ubuntu.sh</pre>
+        </div>
+
+        <p>Pastikan layanan berjalan normal tanpa pesan merah:</p>
+        <div class="code-card">
+          <div class="code-bar"><span>Ubuntu Server - Cek Status Layanan</span><button type="button" class="btn-copy">Salin</button></div>
+          <pre>sudo systemctl status presensi-smpn2.service --no-pager
+sudo systemctl status nginx --no-pager</pre>
+        </div>
+
+        <label class="check-row"><input type="checkbox" data-check="c2"><span><strong>Ceklis 2:</strong> Layanan <code class="inline">presensi-smpn2.service</code> dan <code class="inline">nginx</code> berstatus <em>active (running)</em>.</span></label>
+
+        <h3>2.3 Aktivasi Lisensi Server</h3>
+        <ol>
+          <li>Buka alamat <code class="inline">https://192.168.1.10</code> di browser PC petugas (klik <em>Lanjutkan / Proceed</em> jika muncul peringatan sertifikat lokal).</li>
+          <li>Ambil kode identitas mesin server melalui terminal:</li>
+        </ol>
+        <div class="code-card">
+          <div class="code-bar"><span>Ubuntu Server - Cek Machine ID</span><button type="button" class="btn-copy">Salin</button></div>
+          <pre>cat /etc/machine-id</pre>
+        </div>
+        <ol start="3">
+          <li>Di <strong>PC pribadi</strong> (bukan di server), buka paket <code class="inline">Presensia_License_Generator.zip</code> dan jalankan skrip pembuat lisensi dengan Machine ID tersebut untuk menghasilkan file <code class="inline">license.key</code>.</li>
+          <li>Salin <code class="inline">license.key</code> ke folder data server lalu atur izin &amp; restart layanan:</li>
+        </ol>
+        <div class="code-card">
+          <div class="code-bar"><span>Laptop &rarr; Server - Pasang license.key</span><button type="button" class="btn-copy">Salin</button></div>
+          <pre>scp license.key opit@192.168.1.10:/home/opit/
+ssh opit@192.168.1.10 "sudo mv /home/opit/license.key /var/lib/presensia/license.key && sudo chown presensia:presensia /var/lib/presensia/license.key && sudo systemctl restart presensi-smpn2.service"</pre>
+        </div>
+
+        <h3>2.4 Login Pertama &amp; Pengaturan Awal Wajib</h3>
+        <ul>
+          <li>Buka <code class="inline">https://192.168.1.10/login</code> dan masuk memakai akun awal (<code class="inline">admin</code> / <code class="inline">admin123</code>).</li>
+          <li>Pada <strong>v14.1</strong>, sistem akan menandai akun admin wajib mengganti password bawaan. Segera ubah ke password minimal 8 karakter.</li>
+          <li>Buka menu <strong>Pengaturan Sekolah</strong>, periksa:
+            <ul>
+              <li>Nama &amp; NIP <strong>Kepala Sekolah</strong>, <strong>Staf Kesiswaan</strong>, dan <strong>Guru BK</strong>.</li>
+              <li><strong>Token Bot Telegram</strong> &amp; jadwal pengiriman otomatis (opsional).</li>
+              <li><strong>Tutup Presensi Harian Otomatis</strong> (bawaan <strong>mati</strong>). Aktifkan hanya setelah uji coba scan harian lancar, lalu atur <em>Jam Tutup Otomatis</em> (mis. <code class="inline">15:30</code> WIB) dan <em>Ambang Minimal Scan</em> (bawaan <code class="inline">10</code>).</li>
+            </ul>
+          </li>
+        </ul>
+
+        <h3>2.5 Jadwalkan Salinan Backup ke Luar Server (Disarankan)</h3>
+        <p>Presensia sudah membuat backup harian terkompres (<code class="inline">.tar.gz</code>) berisi <strong>database + foto siswa</strong> di <code class="inline">/var/lib/presensia/backups/</code>. Untuk menyalinnya otomatis ke komputer/NAS lain, tambahkan variabel <code class="inline">BACKUP_REMOTE_DEST</code> di <code class="inline">/var/lib/presensia/.env</code>:</p>
+        <div class="code-card">
+          <div class="code-bar"><span>Ubuntu Server - Edit Konfigurasi Backup Luar Server</span><button type="button" class="btn-copy">Salin</button></div>
+          <pre>sudo nano /var/lib/presensia/.env
+# Hilangkan tanda # pada baris paling bawah dan sesuaikan tujuan:
+# BACKUP_REMOTE_DEST=backup@192.168.1.250:/srv/backup-presensia/
+
+sudo systemctl restart presensi-smpn2.service</pre>
+        </div>
+
+        <label class="check-row"><input type="checkbox" data-check="c3"><span><strong>Ceklis 3:</strong> Lisensi aktif, password admin sudah diganti, dan halaman Dashboard bisa dibuka lewat HTTPS.</span></label>
+      </section>
+
+      <!-- BAB 3 -->
+      <section class="chapter" id="bab-3">
+        <div class="chapter-head">
+          <div class="chapter-num">3</div>
+          <h2>Setting Armbian di STB (Pos Gerbang)</h2>
+        </div>
+        <p>STB (seperti HG680P / B860H atau perangkat sejenis) dengan Armbian cocok dijadikan klien kiosk hemat listrik. Karena STB biasanya tidak punya baterai jam internal (RTC), <strong>sinkronisasi jam otomatis (NTP)</strong> wajib diatur agar scan offline tidak ditolak server.</p>
+
+        <h3>3.1 Flash Image Armbian ke MicroSD</h3>
+        <ol>
+          <li>Unduh image Armbian sesuai tipe chip STB Anda (disarankan varian <strong>Minimal / Server</strong> berbasis Debian Bookworm atau Ubuntu Jammy agar ringan).</li>
+          <li>Flash image ke MicroSD (minimal 16 GB, Class 10) menggunakan <strong>BalenaEtcher</strong> atau <strong>Rufus</strong>.</li>
+          <li>Masukkan MicroSD ke STB, sambungkan kabel LAN, monitor HDMI, dan keyboard USB, lalu nyalakan STB.</li>
+        </ol>
+
+        <h3>3.2 Setup Pertama Kali &amp; Buat User Kiosk</h3>
+        <p>Saat boot pertama, login sebagai <code class="inline">root</code> (password awal Armbian umumnya <code class="inline">1234</code>). Ikuti wizard di layar untuk mengganti password root dan membuat user baru bernama <strong><code class="inline">kiosk</code></strong>.</p>
+        <p>Setelah selesai, masuk lewat SSH dari laptop atau langsung di terminal STB:</p>
+        <div class="code-card">
+          <div class="code-bar"><span>STB Armbian - Update, Hostname &amp; Zona Waktu</span><button type="button" class="btn-copy">Salin</button></div>
+          <pre>sudo hostnamectl set-hostname kiosk-gerbang-1
+sudo timedatectl set-timezone Asia/Jakarta
+sudo timedatectl set-ntp true
+sudo apt update && sudo apt upgrade -y</pre>
+        </div>
+
+        <h3>3.3 Atur IP Statis &amp; Koneksi Jaringan (Opsional)</h3>
+        <p>Jika ingin mengatur IP statis atau WiFi secara mudah lewat menu visual di terminal, gunakan <code class="inline">nmtui</code>:</p>
+        <div class="code-card">
+          <div class="code-bar"><span>STB Armbian - Buka Pengaturan Jaringan</span><button type="button" class="btn-copy">Salin</button></div>
+          <pre>sudo nmtui</pre>
+        </div>
+        <p>Pilih <em>Edit a connection</em> &rarr; pilih antarmuka LAN/WiFi &rarr; atur IPv4 menjadi <strong>Manual</strong> (contoh <code class="inline">192.168.1.21/24</code>, gateway <code class="inline">192.168.1.1</code>) lalu simpan.</p>
+
+        <h3>3.4 Sinkronisasi Jam NTP Otomatis (Wajib untuk Scan Offline)</h3>
+        <p>Atur <code class="inline">systemd-timesyncd</code> agar saat STB menyala (termasuk setelah mati lampu), jam langsung menyesuaikan ke <strong>WIB</strong>:</p>
+        <div class="code-card">
+          <div class="code-bar"><span>STB Armbian - Konfigurasi NTP Otomatis</span><button type="button" class="btn-copy">Salin</button></div>
+          <pre>sudo systemctl enable --now systemd-timesyncd
+sudo tee /etc/systemd/timesyncd.conf > /dev/null <<'EOF'
+[Time]
+NTP=192.168.1.10 id.pool.ntp.org
+FallbackNTP=time.google.com 0.id.pool.ntp.org
+EOF
+
+sudo systemctl restart systemd-timesyncd
+timedatectl status</pre>
+        </div>
+        <div class="callout ok">
+          <strong>Pastikan hasil cek `timedatectl status` menampilkan:</strong>
+          <code class="inline">Time zone: Asia/Jakarta (WIB, +0700)</code>, <code class="inline">System clock synchronized: yes</code>, dan <code class="inline">NTP service: active</code>.
+        </div>
+
+        <label class="check-row"><input type="checkbox" data-check="c4"><span><strong>Ceklis 4:</strong> Armbian sudah punya user <code class="inline">kiosk</code>, jaringan aktif, dan jam WIB tersinkron NTP otomatis.</span></label>
+      </section>
+
+      <!-- BAB 4 -->
+      <section class="chapter" id="bab-4">
+        <div class="chapter-head">
+          <div class="chapter-num">4</div>
+          <h2>Instalasi &amp; Otomasi Kiosk Presensia di Armbian</h2>
+        </div>
+        <p>Kita memakai tampilan grafis paling ringan (<strong>Xorg + Openbox + Chromium</strong>) tanpa desktop penuh, sehingga RAM STB tetap lega dan layar scan terbuka cepat dalam hitungan detik.</p>
+
+        <h3>4.1 Instal Browser &amp; Paket Tampilan Ringan</h3>
+        <div class="code-card">
+          <div class="code-bar"><span>STB Armbian - Instal Chromium, Openbox &amp; Xorg</span><button type="button" class="btn-copy">Salin</button></div>
+          <pre>sudo apt install -y --no-install-recommends \
+  xserver-xorg x11-xserver-utils xinit openbox \
+  unclutter chromium dbus-x11</pre>
+        </div>
+        <p><em>Catatan:</em> pada sebagian image Debian terbaru, nama paket browser adalah <code class="inline">chromium</code>. Jika tidak ditemukan, gunakan <code class="inline">chromium-browser</code>.</p>
+
+        <h3>4.2 Aktifkan Auto-Login User <code class="inline">kiosk</code> di Konsol</h3>
+        <div class="code-card">
+          <div class="code-bar"><span>STB Armbian - Auto-Login tty1</span><button type="button" class="btn-copy">Salin</button></div>
+          <pre>sudo mkdir -p /etc/systemd/system/getty@tty1.service.d
+sudo tee /etc/systemd/system/getty@tty1.service.d/override.conf > /dev/null <<'EOF'
+[Service]
+ExecStart=
+ExecStart=-/sbin/agetty --autologin kiosk --noclear %I $TERM
+EOF
+sudo systemctl daemon-reload</pre>
+        </div>
+
+        <h3>4.3 Buat Skrip Menjalankan Kiosk (Tunggu Jam Sinkron + Layar Tidak Tidur)</h3>
+        <p>Skrip ini akan menunggu jam NTP sinkron (maksimal 30 detik), mematikan penghemat layar agar monitor tidak pernah padam, menyembunyikan kursor mouse, lalu membuka halaman scan Presensia secara otomatis dalam mode fullscreen:</p>
+        <div class="code-card">
+          <div class="code-bar"><span>STB Armbian - Buat Skrip Autostart Openbox</span><button type="button" class="btn-copy">Salin</button></div>
+          <pre>sudo -u kiosk mkdir -p /home/kiosk/.config/openbox
+sudo -u kiosk tee /home/kiosk/.config/openbox/autostart > /dev/null <<'EOF'
+# Matikan screen saver dan mode tidur monitor
+xset -dpms
+xset s off
+xset s noblank
+
+# Sembunyikan kursor mouse saat diam
+unclutter -idle 0.5 -root &
+
+# Tunggu maksimal 30 detik sampai jam STB sinkron NTP
+for i in $(seq 1 15); do
+  if timedatectl status | grep -q "System clock synchronized: yes"; then
+    break
+  fi
+  sleep 2
+done
+
+# Tentukan perintah browser (chromium / chromium-browser)
+BROWSER=$(command -v chromium || command -v chromium-browser)
+
+# Loop otomatis: jika browser tertutup, langsung buka kembali
+while true; do
+  "$BROWSER" \
+    --kiosk \
+    --noerrdialogs \
+    --disable-infobars \
+    --disable-session-crashed-bubble \
+    --ignore-certificate-errors \
+    --autoplay-policy=no-user-gesture-required \
+    https://192.168.1.10/
+  sleep 2
+done
+EOF</pre>
+        </div>
+
+        <h3>4.4 Jalankan Tampilan Kiosk Otomatis Saat Login</h3>
+        <div class="code-card">
+          <div class="code-bar"><span>STB Armbian - Tambahkan startx ke .bash_profile</span><button type="button" class="btn-copy">Salin</button></div>
+          <pre>sudo -u kiosk tee -a /home/kiosk/.bash_profile > /dev/null <<'EOF'
+if [ -z "${DISPLAY:-}" ] && [ "$(tty)" = "/dev/tty1" ]; then
+  exec startx -- -nocursor
+fi
+EOF</pre>
+        </div>
+
+        <h3>4.5 Uji Reboot &amp; Pengaturan Scanner Pos</h3>
+        <div class="code-card">
+          <div class="code-bar"><span>STB Armbian - Restart untuk Uji Otomatis</span><button type="button" class="btn-copy">Salin</button></div>
+          <pre>sudo reboot</pre>
+        </div>
+        <ul>
+          <li>Setelah menyala, STB otomatis masuk ke layar scan Presensia fullscreen tanpa meminta password.</li>
+          <li><strong>Scanner USB HID:</strong> cukup colokkan ke port USB STB, pilih tab <strong>USB / Manual</strong>, langsung siap pakai.</li>
+          <li><strong>Token Pos (opsional):</strong> klik tombol kecil <strong>Token Pos</strong> di baris footer kanan bawah untuk menautkan perangkat pos gerbang resmi.</li>
+        </ul>
+
+        <label class="check-row"><input type="checkbox" data-check="c5"><span><strong>Ceklis 5:</strong> Setelah reboot, STB otomatis menampilkan halaman scan fullscreen dan jam WIB akurat.</span></label>
+        <label class="check-row"><input type="checkbox" data-check="c6"><span><strong>Ceklis 6:</strong> Uji scan kartu QR pelajar berhasil dan tampil langsung di Dashboard server.</span></label>
+      </section>
+
+      <!-- BAB WINDOWS -->
+      <section class="chapter" id="bab-windows">
+        <div class="chapter-head">
+          <div class="chapter-num">5</div>
+          <h2>Instalasi Presensia v14.1 di Windows (Lengkap &amp; File Pendukung)</h2>
+        </div>
+        <p>Jika sekolah ingin menjalankan Presensia langsung di <strong>PC/Laptop Windows 10 atau 11</strong> (baik sebagai server sementara, komputer uji coba, maupun server lokal di ruang TU), paket <code class="inline">Presensia_v14.1.zip</code> sudah dilengkapi skrip otomatis khusus Windows (<code class="inline">START_WINDOWS.bat</code>, <code class="inline">STOP_WINDOWS.bat</code>, dan <code class="inline">Presensi_Launcher.vbs</code>).</p>
+
+        <div class="callout warn">
+          <strong>Catatan Penting Soal Kamera HP di Windows</strong>
+          Mode bawaan Windows berjalan di alamat <code class="inline">http://IP-PC:3000</code>, sudah cukup untuk Dashboard, cetak kartu QR, dan <strong>scanner USB / Virtual COM</strong>. Namun, browser HP modern mewajibkan <strong>HTTPS</strong> untuk membuka kamera QR. Untuk penggunaan produksi penuh dengan scan kamera HP, tetap disarankan memakai Ubuntu Server (Nginx HTTPS) atau menambahkan reverse proxy HTTPS (seperti Caddy) di depan port 3000.
+        </div>
+
+        <h3>5.1 Daftar File &amp; Aplikasi Pendukung yang Dibutuhkan</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>File / Aplikasi</th><th>Status</th><th>Kegunaan</th><th>Keterangan</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><strong>Python 3.12 (64-bit)</strong></td><td>Wajib</td><td>Mesin utama menjalankan server FastAPI &amp; membuat <code class="inline">.venv</code></td><td>Gunakan <strong>3.12</strong> (hindari 3.15 agar instalasi <em>Pillow</em> tidak gagal). Centang <em>Add python.exe to PATH</em> saat instal.</td></tr>
+              <tr><td><strong>Microsoft Visual C++ Redistributable (x64)</strong></td><td>Disarankan</td><td>Pustaka sistem untuk modul biner Python (Pillow, cryptography)</td><td>Umumnya sudah ada; pasang jika muncul error DLL saat instal paket.</td></tr>
+              <tr><td><strong>Presensia_v14.1.zip</strong></td><td>Wajib</td><td>Paket aplikasi utama + skrip Windows</td><td>Sudah memuat <code class="inline">START_WINDOWS.bat</code>, <code class="inline">STOP_WINDOWS.bat</code>, <code class="inline">Presensi_Launcher.vbs</code>, <code class="inline">requirements.txt</code>, dan <code class="inline">scripts/show_machine_id.py</code>.</td></tr>
+              <tr><td><strong>Paket Python (<code class="inline">requirements.txt</code>)</strong></td><td>Otomatis</td><td>FastAPI, Uvicorn, OpenPyXL, ReportLab, Requests, Python-Multipart, Pillow, Cryptography</td><td>Diunduh &amp; dipasang otomatis oleh <code class="inline">START_WINDOWS.bat</code> saat pertama kali dijalankan (butuh internet sekali saja).</td></tr>
+              <tr><td><strong>Google Chrome / Microsoft Edge</strong></td><td>Wajib</td><td>Membuka halaman Scan, Dashboard, &amp; mode fullscreen kiosk</td><td>Gunakan versi terbaru agar fitur cetak PDF/kartu QR rapi.</td></tr>
+              <tr><td><strong>license.key</strong></td><td>Wajib</td><td>Berkas lisensi aktivasi aplikasi sesuai Machine ID PC</td><td>Dibuat di PC pribadi admin dengan <code class="inline">Presensia_License_Generator.zip</code>. Jangan pernah menaruh <code class="inline">private_key.pem</code> di PC server sekolah.</td></tr>
+              <tr><td><strong>7-Zip / WinRAR</strong></td><td>Opsional</td><td>Mengekstrak arsip ZIP &amp; membuka backup <code class="inline">.tar.gz</code></td><td>Windows 11 juga sudah mendukung ekstrak ZIP bawaan.</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <p>Rincian versi paket Python yang otomatis dipasang dari <code class="inline">requirements.txt</code>:</p>
+        <div class="code-card">
+          <div class="code-bar"><span>Isi File requirements.txt (Presensia v14.1)</span><button type="button" class="btn-copy">Salin</button></div>
+          <pre>fastapi==0.139.2
+uvicorn[standard]==0.35.0
+openpyxl==3.1.5
+reportlab==4.3.1
+requests==2.32.5
+python-multipart>=0.0.20
+Pillow==11.1.0
+cryptography>=38.0.0</pre>
+        </div>
+
+        <h3>5.2 Instal Python 3.12 di Windows</h3>
+        <p>Cara tercepat adalah membuka <strong>PowerShell</strong> lalu jalankan perintah <code class="inline">winget</code> di bawah ini (atau unduh installer manual <em>Windows installer (64-bit)</em> Python 3.12 dari <code class="inline">python.org</code> dan <strong>centang Add python.exe to PATH</strong>):</p>
+        <div class="code-card">
+          <div class="code-bar"><span>PowerShell Windows - Instal Python 3.12 &amp; Verifikasi</span><button type="button" class="btn-copy">Salin</button></div>
+          <pre>winget install -e --id Python.Python.3.12
+winget install -e --id Microsoft.VCRedist.2015+.x64
+# Tutup &amp; buka kembali PowerShell, lalu cek versi:
+py -3.12 --version</pre>
+        </div>
+
+        <h3>5.3 Ekstrak Paket &amp; Jalankan Pertama Kali</h3>
+        <ol>
+          <li>Buat folder permanen tanpa spasi atau karakter khusus, misalnya <code class="inline">C:\Presensia\</code>.</li>
+          <li>Ekstrak isi <code class="inline">Presensia_v14.1.zip</code> ke sana sehingga struktur foldernya menjadi <code class="inline">C:\Presensia\presensi_smpn2_tumpang\</code>.</li>
+          <li>Pastikan koneksi internet aktif untuk unduhan paket pertama kali, lalu <strong>klik dua kali <code class="inline">START_WINDOWS.bat</code></strong>.</li>
+        </ol>
+        <p>Tiga hal ini akan dilakukan otomatis oleh <code class="inline">START_WINDOWS.bat</code>:</p>
+        <ul>
+          <li><strong>[1/3]</strong> Membuat virtual environment <code class="inline">.venv</code> (memprioritaskan Python 3.12, fallback 3.13 / <code class="inline">python</code>).</li>
+          <li><strong>[2/3]</strong> Memasang seluruh pustaka pendukung dari <code class="inline">requirements.txt</code> (hanya sekali; berikutnya dilewati jika sudah lengkap).</li>
+          <li><strong>[3/3]</strong> Menjalankan server di <code class="inline">http://localhost:3000</code> dan otomatis membuka browser setelah 3 detik.</li>
+        </ul>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Skrip Bawaan</th><th>Fungsi</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><code class="inline">START_WINDOWS.bat</code></td><td>Menjalankan server sambil menampilkan jendela terminal (mudah melihat log &amp; pesan error). Cocok untuk instalasi pertama.</td></tr>
+              <tr><td><code class="inline">Presensi_Launcher.vbs</code></td><td>Menjalankan server secara <strong>senyap di latar belakang</strong> (tanpa jendela hitam) menggunakan <code class="inline">pythonw.exe</code>, lalu membuka browser. Cocok untuk pemakaian harian.</td></tr>
+              <tr><td><code class="inline">STOP_WINDOWS.bat</code></td><td>Menghentikan proses server Presensia yang memakai port <code class="inline">3000</code> tanpa menutup aplikasi Python lain.</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <label class="check-row"><input type="checkbox" data-check="c9"><span><strong>Ceklis 9:</strong> Python 3.12 terpasang, <code class="inline">Presensia_v14.1.zip</code> diekstrak ke <code class="inline">C:\Presensia\</code>, dan server berjalan di <code class="inline">http://localhost:3000</code>.</span></label>
+
+        <h3>5.4 Cek Machine ID &amp; Pasang <code class="inline">license.key</code></h3>
+        <p>Buka PowerShell di folder aplikasi lalu tampilkan Machine ID PC Windows:</p>
+        <div class="code-card">
+          <div class="code-bar"><span>PowerShell Windows - Tampilkan Machine ID</span><button type="button" class="btn-copy">Salin</button></div>
+          <pre>cd C:\Presensia\presensi_smpn2_tumpang
+.venv\Scripts\python.exe scripts\show_machine_id.py</pre>
+        </div>
+        <ol>
+          <li>Masukkan Machine ID tersebut ke <code class="inline">Presensia_License_Generator.zip</code> (di PC pribadi admin) untuk menghasilkan file <code class="inline">license.key</code>.</li>
+          <li>Salin file <code class="inline">license.key</code> tepat ke folder utama aplikasi: <code class="inline">C:\Presensia\presensi_smpn2_tumpang\license.key</code>.</li>
+          <li>Jalankan <code class="inline">STOP_WINDOWS.bat</code> lalu jalankan kembali <code class="inline">START_WINDOWS.bat</code> (atau <code class="inline">Presensi_Launcher.vbs</code>).</li>
+          <li>Login di <code class="inline">http://localhost:3000/login</code> memakai akun awal (<code class="inline">admin</code> / <code class="inline">admin123</code>), lalu segera ganti password (minimal 8 karakter).</li>
+        </ol>
+
+        <h3>5.5 Buka Port Firewall &amp; Sinkronisasi Jam WIB (PowerShell Admin)</h3>
+        <p>Agar PC petugas, laptop guru, atau kiosk lain di jaringan lokal dapat membuka server Windows ini melalui <code class="inline">http://IP-PC:3000</code>, buka <strong>PowerShell (Run as Administrator)</strong> dan jalankan:</p>
+        <div class="code-card">
+          <div class="code-bar"><span>PowerShell Admin - Firewall Port 3000 &amp; Cek IP Lokal</span><button type="button" class="btn-copy">Salin</button></div>
+          <pre>New-NetFirewallRule -DisplayName "Presensia Port 3000" -Direction Inbound -Action Allow -Protocol TCP -LocalPort 3000 -Profile Private,Domain
+# Lihat IP lokal PC Windows Anda (mis. 192.168.1.10):
+ipconfig | findstr IPv4</pre>
+        </div>
+        <p>Pastikan jam Windows selalu akurat di <strong>WIB (SE Asia Standard Time)</strong> dan tersinkron NTP:</p>
+        <div class="code-card">
+          <div class="code-bar"><span>PowerShell Admin - Atur Zona Waktu WIB &amp; NTP</span><button type="button" class="btn-copy">Salin</button></div>
+          <pre>tzutil /s "SE Asia Standard Time"
+w32tm /config /manualpeerlist:"id.pool.ntp.org,time.google.com" /syncfromflags:manual /reliable:yes /update
+Set-Service w32time -StartupType Automatic
+Start-Service w32time
+w32tm /resync
+w32tm /query /status</pre>
+        </div>
+
+        <h3>5.6 Jalankan Otomatis Saat Windows Menyala (Autostart)</h3>
+        <ol>
+          <li>Tekan <strong><code class="inline">Win + R</code></strong>, ketik <code class="inline">shell:startup</code>, lalu tekan <strong>Enter</strong>.</li>
+          <li>Klik kanan file <code class="inline">C:\Presensia\presensi_smpn2_tumpang\Presensi_Launcher.vbs</code> &rarr; pilih <em>Show more options</em> (Win 11) &rarr; <em>Send to</em> &rarr; <em>Desktop (create shortcut)</em>.</li>
+          <li>Pindahkan shortcut tersebut ke dalam folder <strong>Startup</strong> yang tadi terbuka. Mulai berikutnya, setiap kali Windows login, server Presensia otomatis berjalan di latar belakang.</li>
+        </ol>
+        <p><em>Tips mode kiosk di Windows:</em> untuk menampilkan layar scan fullscreen di monitor gerbang, buat shortcut Chrome/Edge dengan argumen tambahan:</p>
+        <div class="code-card">
+          <div class="code-bar"><span>Target Shortcut Chrome/Edge Mode Kiosk</span><button type="button" class="btn-copy">Salin</button></div>
+          <pre>"C:\Program Files\Google\Chrome\Application\chrome.exe" --kiosk --noerrdialogs --disable-infobars http://192.168.1.10:3000/</pre>
+        </div>
+
+        <h3>5.7 Update Versi di Windows Tanpa Menghapus Data</h3>
+        <p>Di Windows, data aplikasi disimpan langsung di dalam folder <code class="inline">presensi_smpn2_tumpang</code>. Saat ada pembaruan versi, <strong>jangan hapus folder lama</strong>. Lakukan langkah berikut:</p>
+        <ol>
+          <li>Jalankan <code class="inline">STOP_WINDOWS.bat</code> agar port <code class="inline">3000</code> bebas.</li>
+          <li>Cadangkan (salin ke tempat aman) item berikut: <code class="inline">absensi.db</code>, folder <code class="inline">foto\</code> (atau <code class="inline">data\</code>), folder <code class="inline">backups\</code>, <code class="inline">.qr_secret</code>, <code class="inline">.session_secret</code>, dan <code class="inline">license.key</code>.</li>
+          <li>Salin dan timpa file kode dari paket versi baru ke <code class="inline">C:\Presensia\presensi_smpn2_tumpang\</code> (lewati file database/rahasia di atas jika ikut ada di ZIP lama).</li>
+          <li>Jalankan <code class="inline">START_WINDOWS.bat</code> sekali untuk memastikan paket Python terbaru terpasang dan database termigrasi otomatis.</li>
+        </ol>
+
+        <label class="check-row"><input type="checkbox" data-check="c10"><span><strong>Ceklis 10:</strong> <code class="inline">license.key</code> terpasang, firewall port 3000 dibuka, jam WIB sinkron NTP, dan autostart Windows sudah diuji.</span></label>
+      </section>
+
+      <!-- BAB 6 -->
+      <section class="chapter" id="bab-5">
+        <div class="chapter-head">
+          <div class="chapter-num">6</div>
+          <h2>Pemeliharaan, Update Versi &amp; Kendala Umum</h2>
+        </div>
+
+        <h3>6.1 Perintah Cek Log Cepat di Ubuntu Server</h3>
+        <div class="code-card">
+          <div class="code-bar"><span>Ubuntu Server - Lihat Log Aplikasi</span><button type="button" class="btn-copy">Salin</button></div>
+          <pre>sudo journalctl -u presensi-smpn2.service -n 60 --no-pager</pre>
+        </div>
+
+        <h3>6.2 Perbarui Aplikasi ke Versi Baru Tanpa Menghapus Data</h3>
+        <p>Karena di v14.1 seluruh database, foto, backup, dan rahasia berada di <code class="inline">/var/lib/presensia</code>, pembaruan kode sangat aman:</p>
+        <div class="code-card">
+          <div class="code-bar"><span>Ubuntu Server - Update Kode Presensia</span><button type="button" class="btn-copy">Salin</button></div>
+          <pre>sudo systemctl stop presensi-smpn2.service
+rsync -av --exclude '.venv/' /home/opit/update_baru/presensi_smpn2_tumpang/ /home/opit/presensi_smpn2_tumpang/
+cd /home/opit/presensi_smpn2_tumpang
+.venv/bin/pip install --upgrade -r requirements.txt
+sudo systemctl start presensi-smpn2.service</pre>
+        </div>
+
+        <h3>6.3 Tabel Solusi Cepat</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Kendala</th><th>Penyebab Umum</th><th>Solusi</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><strong>Muncul 502 Bad Gateway</strong></td><td>Layanan Presensia berhenti atau error start</td><td>Cek log dengan <code class="inline">journalctl</code> di atas lalu jalankan <code class="inline">sudo systemctl restart presensi-smpn2.service</code>.</td></tr>
+              <tr><td><strong>Kamera QR HP tidak mau terbuka</strong></td><td>Mengakses lewat <code class="inline">http://</code> biasa</td><td>Gunakan alamat <strong><code class="inline">https://192.168.1.10</code></strong> (browser mewajibkan HTTPS untuk kamera).</td></tr>
+              <tr><td><strong>Scan offline ditolak server</strong></td><td>Jam STB tidak cocok atau berasal dari hari kemarin</td><td>Periksa <code class="inline">timedatectl status</code> di STB dan pastikan <em>System clock synchronized: yes</em>.</td></tr>
+              <tr><td><strong>Tampilan lama masih muncul setelah update</strong></td><td>Cache browser masih menyimpan file lama</td><td>Tekan <strong><code class="inline">Ctrl + Shift + R</code></strong> di PC petugas, atau restart STB kiosk.</td></tr>
+              <tr><td><strong>Windows gagal instal <em>Pillow</em> saat <code class="inline">START_WINDOWS.bat</code></strong></td><td>Memakai Python versi terlalu baru (mis. 3.15)</td><td>Instal <strong>Python 3.12</strong> (<code class="inline">winget install -e --id Python.Python.3.12</code>), hapus folder <code class="inline">.venv</code>, lalu jalankan ulang <code class="inline">START_WINDOWS.bat</code>.</td></tr>
+              <tr><td><strong>PC lain tidak bisa akses server Windows</strong></td><td>Windows Firewall memblokir port 3000 atau profil jaringan <em>Public</em></td><td>Ubah profil WiFi/LAN ke <em>Private</em> lalu jalankan perintah <code class="inline">New-NetFirewallRule</code> pada Bab 5.5.</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <label class="check-row"><input type="checkbox" data-check="c7"><span><strong>Ceklis 7:</strong> Backup <code class="inline">.tar.gz</code> berhasil dibuat dan sudah diuji coba dibuka/dipulihkan.</span></label>
+      </section>
+
+      <!-- PANDUAN PENGGUNA: U1 -->
+      <section class="chapter" id="user-1">
+        <div class="chapter-head">
+          <div class="chapter-num">U1</div>
+          <h2>Panduan Pengguna: Hak Akses &amp; Login Panel Pengelola</h2>
+        </div>
+        <p>Bagian ini disusun khusus untuk <strong>pengguna operasional sekolah</strong> (Admin, Kesiswaan, Guru BK, Wali Kelas, Guru Mapel, dan petugas piket) tanpa istilah teknis pemrograman. Aplikasi Presensia terbagi menjadi dua area: <strong>Halaman Pemindai Publik</strong> (terbuka di pos gerbang tanpa login) dan <strong>Panel Pengelola</strong> (menggunakan akun masing-masing sesuai peran tugas).</p>
+
+        <h3>Matriks Hak Akses per Peran Pengguna</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Menu Aplikasi</th><th>Admin</th><th>Kesiswaan</th><th>BK</th><th>Wali Kelas</th><th>Guru Mapel</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>Dashboard Utama</td><td>Kelola</td><td>Kelola</td><td>Lihat</td><td>Lihat</td><td>Lihat</td></tr>
+              <tr><td>Data Siswa &amp; QR</td><td>Kelola</td><td>Kelola</td><td>Lihat</td><td>Lihat</td><td>&mdash;</td></tr>
+              <tr><td>Data Kelas &amp; Wali</td><td>Kelola</td><td>Lihat</td><td>&mdash;</td><td>&mdash;</td><td>&mdash;</td></tr>
+              <tr><td>Cetak Kartu QR</td><td>Kelola</td><td>Kelola</td><td>&mdash;</td><td>Kelola</td><td>&mdash;</td></tr>
+              <tr><td>Jadwal Kalender</td><td>Kelola</td><td>Kelola</td><td>&mdash;</td><td>&mdash;</td><td>&mdash;</td></tr>
+              <tr><td>Rekap &amp; Surat Panggilan</td><td>Kelola</td><td>Kelola</td><td>Kelola</td><td>Kelola</td><td>Lihat</td></tr>
+              <tr><td>Izin &amp; Sakit</td><td>Kelola</td><td>Kelola</td><td>Kelola</td><td>Kelola</td><td>&mdash;</td></tr>
+              <tr><td>Monitoring Wali Kelas</td><td>Kelola</td><td>Kelola</td><td>Kelola</td><td>Kelola</td><td>&mdash;</td></tr>
+              <tr><td>Manajemen User &amp; Role</td><td>Kelola</td><td>&mdash;</td><td>&mdash;</td><td>&mdash;</td><td>&mdash;</td></tr>
+              <tr><td>Pengaturan Sekolah</td><td>Kelola</td><td>Lihat</td><td>&mdash;</td><td>&mdash;</td><td>&mdash;</td></tr>
+              <tr><td>Backup &amp; Restore</td><td>Kelola</td><td>&mdash;</td><td>&mdash;</td><td>&mdash;</td><td>&mdash;</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p><em>Catatan:</em> Wali Kelas hanya dapat melihat dan mengelola data kelas binaannya sendiri. Surat panggilan orang tua hanya dapat dicetak oleh <strong>Admin, Kesiswaan, dan BK</strong>.</p>
+
+        <h3>Cara Masuk (Login) &amp; Keluar</h3>
+        <ol>
+          <li>Dari halaman scan publik, klik tombol <strong>Admin Login</strong> di sudut kanan bawah (baris footer samping teks hak cipta), atau buka langsung alamat <code class="inline">/login</code>.</li>
+          <li>Masukkan <strong>Username</strong> atau <strong>NIP</strong> beserta kata sandi (gunakan ikon mata untuk memeriksa ejaan sandi), lalu klik <strong>Masuk</strong>.</li>
+          <li>Pada login pertama akun Admin bawaan, sistem akan meminta Anda mengganti kata sandi ke sandi baru (minimal 8 karakter).</li>
+          <li>Sesi login berlaku selama <strong>12 jam</strong>. Untuk keluar setelah selesai bekerja, klik tombol <strong>Keluar</strong> di bagian bawah menu samping.</li>
+        </ol>
+        <div class="callout">
+          <strong>Lupa Kata Sandi?</strong>
+          Jangan membagikan sandi Admin kepada siswa atau pihak tidak berwenang. Jika lupa sandi, minta Admin Tata Usaha meresetnya lewat menu <strong>Manajemen User &amp; Role</strong>.
+        </div>
+      </section>
+
+      <!-- PANDUAN PENGGUNA: U2 -->
+      <section class="chapter" id="user-2">
+        <div class="chapter-head">
+          <div class="chapter-num">U2</div>
+          <h2>Halaman Pemindai Publik (Kiosk Scan Gerbang)</h2>
+        </div>
+        <p>Layar utama Presensia dirancang untuk pos scan di gerbang atau lobi sekolah. Sisi kiri menampilkan <strong>Verifikasi Identitas Siswa</strong> (foto, nama lengkap, NISN, kelas, status hadir) beserta ringkasan <em>Scan Masuk</em>, <em>Terlambat</em>, dan <em>Belum Scan</em>. Sisi kanan berisi <strong>Pemindai Presensi</strong> dengan tiga pilihan tab mode (pilihan terakhir tersimpan otomatis). Di bawah terdapat tabel <strong>5 Aktivitas Scan Terakhir</strong> yang diperbarui otomatis setiap 10 detik, serta tombol utilitas kecil (<strong>Token Pos</strong>, <strong>Kiosk</strong>, <strong>Admin Login</strong>) di footer kanan bawah.</p>
+
+        <h3>3 Mode Pemindaian yang Tersedia</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Mode Tab</th><th>Kapan Digunakan</th><th>Langkah Penggunaan Singkat</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>USB / Manual</strong><br><em>(Rekomendasi Kiosk)</em></td>
+                <td>Scanner duduk/genggam USB standar (plug-and-play) atau saat kartu siswa tertinggal</td>
+                <td>Pastikan tab <strong>USB / Manual</strong> aktif. Arahkan kartu QR siswa ke scanner sampai terdengar bunyi notifikasi. Jika kartu tertinggal, ketik <strong>10 digit NISN</strong> di kolom input lalu tekan <strong>Enter</strong> atau klik <strong>Catat</strong>.</td>
+              </tr>
+              <tr>
+                <td><strong>Virtual COM</strong></td>
+                <td>Scanner mode serial (COM) pada browser Chrome atau Edge agar tidak mengganggu pengetikan manual</td>
+                <td>Pilih kecepatan baud (umumnya <strong>9600 bps</strong>), klik <strong>Hubungkan Port COM</strong>, pilih port scanner yang muncul, lalu izinkan koneksi. Setelah terhubung, scanner siap memindai otomatis sementara kotak ketik NISN tetap bebas dipakai.</td>
+              </tr>
+              <tr>
+                <td><strong>Kamera QR</strong></td>
+                <td>Webcam laptop, tablet, atau kamera HP petugas piket (wajib lewat alamat <strong>HTTPS</strong>)</td>
+                <td>Klik <strong>Aktifkan Kamera QR</strong> lalu pilih <strong>Allow / Izinkan</strong>. Arahkan kode QR tepat ke dalam bingkai kotak sampai terbaca. Kamera otomatis mati saat berpindah tab agar perangkat tetap ringan.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- PANDUAN PENGGUNA: U3 -->
+      <section class="chapter" id="user-3">
+        <div class="chapter-head">
+          <div class="chapter-num">U3</div>
+          <h2>Dashboard Utama, Master Data &amp; Jadwal Kalender</h2>
+        </div>
+
+        <h3>Dashboard Utama</h3>
+        <p>Pusat pemantauan harian sekolah yang diperbarui otomatis setiap <strong>30 detik</strong>:</p>
+        <ul>
+          <li><strong>Kustomisasi Jadwal Hari Ini</strong> (Admin &amp; Kesiswaan): ubah cepat status hari ini (Masuk/Libur), jam <em>Masuk Maksimal</em>, dan <em>Pulang Mulai</em> saat ada kegiatan khusus, lalu klik <strong>Terapkan</strong>. Tombol <strong>Jam Bawaan</strong> mengembalikan ke aturan standar.</li>
+          <li><strong>Filter &amp; Enam Kartu Indikator</strong>: saring tanggal/kelas untuk memantau <em>Total Siswa Aktif</em>, <em>Hadir / Terlambat</em>, <em>Izin / Sakit</em>, <em>Alpa</em>, <em>Peran</em>, dan <em>Belum Scan</em> beserta grafik donat &amp; diagram batang tiap kelas.</li>
+          <li><strong>Ekspor Cepat</strong>: klik <strong>Cetak / PDF</strong> atau <strong>Export Excel</strong> di kanan filter untuk mengunduh laporan harian.</li>
+        </ul>
+
+        <h3>Pengelolaan Data Master</h3>
+        <ul>
+          <li><strong>Data Siswa &amp; QR</strong>: gunakan pencarian nama/NISN, filter kelas/status, tombol <strong>Tambah Siswa</strong> (mendukung unggah foto JPG/PNG yang otomatis dikompresi), atau <strong>Import Data Siswa (Excel / CSV)</strong> untuk memasukkan ratusan siswa sekaligus. Tombol aksi per baris: <strong>QR</strong> (pratinjau kode QR bertanda tangan), <strong>Edit</strong> (ubah data/foto), dan <strong>Hapus</strong> (menonaktifkan siswa agar riwayat presensi lama tetap aman).</li>
+          <li><strong>Data Kelas &amp; Wali</strong>: kelola rombel kelas dan nama/NIP wali kelas. Jumlah <em>Siswa Aktif</em> dihitung otomatis; gunakan <strong>Edit</strong> setiap pergantian wali kelas di semester baru.</li>
+          <li><strong>Preview &amp; Cetak Kartu QR Siswa</strong>: kartu memakai ukuran standar <strong>CR80 (85,6 &times; 54 mm)</strong>. Pilih kelas &rarr; pilih tata letak cetak (bawaan: <strong>A4 &ndash; 8 kartu per halaman</strong>) &rarr; centang siswa (atau <em>Pilih semua siswa kelas</em>) &rarr; klik <strong>Cetak / Simpan PDF Kartu Terpilih</strong>. Pastikan skala cetak disetel <strong>100%</strong> (bukan <em>Fit to page</em>) agar ukuran kartu presisi saat dilaminasi.</li>
+        </ul>
+
+        <h3>Jadwal Kalender Sekolah</h3>
+        <ol>
+          <li>Pilih <strong>Bulan</strong> dan <strong>Tahun</strong> di sudut kanan atas tabel kalender.</li>
+          <li>Centang atau hapus centang kolom <strong>Masuk?</strong> untuk menandai hari efektif belajar atau hari libur/akhir pekan.</li>
+          <li>Sesuaikan <strong>Masuk Maks.</strong> dan <strong>Pulang Mulai</strong> pada tanggal khusus (upacara, PTS/PAS, pulang awal), isi kolom <em>Keterangan</em>, lalu klik <strong>Simpan Jadwal Bulanan</strong>.</li>
+        </ol>
+      </section>
+
+      <!-- PANDUAN PENGGUNA: U4 -->
+      <section class="chapter" id="user-4">
+        <div class="chapter-head">
+          <div class="chapter-num">U4</div>
+          <h2>Rekap Kehadiran, Izin &amp; Sakit, serta Monitoring Wali Kelas</h2>
+        </div>
+
+        <h3>Rekap Kehadiran &amp; Surat Panggilan</h3>
+        <ul>
+          <li><strong>Filter Periode Lengkap</strong>: saring berdasarkan Kelas, Bulan, Minggu, tanggal spesifik, atau cari nama/NISN siswa.</li>
+          <li><strong>Tutup Presensi Harian (Manual &amp; Otomatis)</strong>: selain tombol tutup manual, sistem dapat menutup hari otomatis sesuai jam yang diatur di <em>Pengaturan Sekolah</em> (pada v14.1 bawaan <strong>mati</strong> sampai diaktifkan oleh Admin). Hanya siswa aktif tanpa catatan sama sekali pada hari masuk sekolah yang otomatis ditandai <strong>Alpa</strong>; status <em>Hadir</em>, <em>Terlambat</em>, <em>Sakit</em>, atau <em>Izin</em> tidak tersentuh.</li>
+          <li><strong>Koreksi &amp; Rincian</strong>: gunakan tombol <strong>Ubah</strong> untuk mengoreksi status kehadiran siswa, dan <strong>Rincian</strong> untuk melihat riwayat tanggalnya.</li>
+          <li><strong>Surat Panggilan Orang Tua</strong>: siswa yang melewati ambang batas Alpa ditandai indikator merah. Admin, Kesiswaan, atau BK dapat langsung mengklik tombol <strong>Surat</strong> untuk mencetak surat panggilan berkop resmi sekolah.</li>
+          <li><strong>Matriks Bulanan &amp; Telegram</strong>: unduh tabel absen 1 bulan penuh (H/T/S/I/A) lewat tombol <strong>Matriks PDF / Matriks Excel</strong>, atau klik <strong>Kirim Rekap ke Telegram</strong> untuk mengirim laporan ringkas ke grup/pimpinan.</li>
+        </ul>
+
+        <h3>Pencatatan Izin &amp; Sakit</h3>
+        <ol>
+          <li>Klik <strong>Catat Izin / Sakit</strong> di kanan atas menu <em>Izin &amp; Sakit</em>.</li>
+          <li>Pilih nama siswa, jenis (<strong>Sakit</strong> atau <strong>Izin</strong>), serta rentang tanggal mulai dan selesai. Hari libur otomatis tidak ikut dihitung.</li>
+          <li>Tambahkan keterangan serta lampiran foto surat dokter/izin orang tua (opsional). Data langsung tersinkron ke Rekap, Matriks, Dashboard, dan laporan Telegram.</li>
+        </ol>
+
+        <h3>Monitoring Wali Kelas</h3>
+        <p>Tampilan kartu ini membantu wali kelas memeriksa kehadiran kelas binaannya setiap pagi. Gunakan tombol filter cepat <strong>Semua</strong>, <strong>Belum Scan</strong>, <strong>Tidak Hadir</strong>, atau <strong>Terlambat</strong>, lalu klik status langsung pada kartu siswa untuk mencatat Sakit, Izin, atau Alpa dari satu layar.</p>
+      </section>
+
+      <!-- PANDUAN PENGGUNA: U5 -->
+      <section class="chapter" id="user-5">
+        <div class="chapter-head">
+          <div class="chapter-num">U5</div>
+          <h2>Sistem, Pengaturan Sekolah, Backup &amp; Rutinitas Harian</h2>
+        </div>
+
+        <h3>Manajemen User, Pengaturan Sekolah &amp; Backup</h3>
+        <ul>
+          <li><strong>Manajemen User &amp; Role</strong>: Admin dapat menambah akun baru (Username, Nama Lengkap, NIP, Kata Sandi, dan Role). Khusus role <strong>Wali Kelas</strong>, wajib memilih <em>Kelas Binaan</em>. Gunakan <strong>Edit</strong> untuk mengubah profil atau mereset sandi pengguna yang lupa.</li>
+          <li><strong>Pengaturan Sekolah</strong>: atur identitas &amp; kop surat, unggah logo sekolah (PNG/JPG/WEBP maks. 2 MB), atur integrasi bot Telegram &amp; <strong>Token Pos Kiosk</strong>, serta periksa nama/NIP penandatangan resmi:
+            <ul>
+              <li>Kepala Sekolah: <strong>NUNUK PUJI RAHAYU, S.Pd., M.Pd.</strong> (NIP <code class="inline">196804161989012003</code>)</li>
+              <li>Staf Kesiswaan: <strong>ARIF HIDAYAT, S.Pd.</strong> (NIP <code class="inline">199307172023211010</code>)</li>
+              <li>Guru BK: <strong>NOVIANA KHOLIFAH, S.Pd.</strong> (NIP <code class="inline">199111152024212047</code>)</li>
+            </ul>
+          </li>
+          <li><strong>Tutup Presensi Harian Otomatis (v14.1)</strong>: di <em>Pengaturan Sekolah</em>, sakelar ini bawaannya <strong>mati</strong>. Aktifkan setelah uji coba harian lancar, atur jam (bawaan <code class="inline">15:30</code> WIB) dan <em>Ambang Minimal Scan</em> (bawaan <code class="inline">10</code>). Jika scan hari itu kurang dari ambang minimal, sistem otomatis melewati penutupan hari agar tidak salah menandai seluruh siswa Alpa.</li>
+          <li><strong>Backup, Restore &amp; Reset Awal</strong>: unduh salinan cadangan secara berkala (minimal seminggu sekali) melalui menu <em>Backup &amp; Restore</em>. Pada v14.1, cadangan otomatis berisi <strong>database sekaligus foto siswa</strong>. Fitur <em>Reset Data Awal</em> dipakai saat beralih dari data uji coba ke data resmi (otomatis membuat backup pengaman, meminta sandi Admin, serta tetap menyimpan akun, pengaturan, jadwal, token pos, dan lisensi).</li>
+        </ul>
+
+        <h3>Rutinitas Operasional Harian Sekolah</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Waktu</th><th>Pelaksana</th><th>Tugas Singkat</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><strong>Pagi (06.15&ndash;07.30)</strong></td><td>Petugas Piket</td><td>Pastikan layar Scan QR terbuka di pos gerbang dan scanner aktif; bantu input 10 digit NISN manual bagi siswa yang lupa kartu.</td></tr>
+              <tr><td><strong>Pagi (07.30&ndash;08.30)</strong></td><td>Wali Kelas / BK</td><td>Buka <em>Monitoring Wali Kelas</em> dan <em>Izin &amp; Sakit</em> untuk mencatat siswa yang tidak hadir beserta keterangannya.</td></tr>
+              <tr><td><strong>Sore (15.30 WIB)</strong></td><td>Otomatis / Kesiswaan</td><td>Tutup presensi harian berjalan otomatis (jika diaktifkan di Pengaturan Sekolah) atau dilakukan manual dari menu <em>Rekap</em>.</td></tr>
+              <tr><td><strong>Mingguan</strong></td><td>Admin</td><td>Unduh salinan cadangan lewat menu <em>Backup &amp; Restore</em> dan simpan di komputer lain / flashdisk terpisah.</td></tr>
+              <tr><td><strong>Bulanan</strong></td><td>Admin / Kesiswaan / BK</td><td>Atur jadwal bulan berikutnya di <em>Jadwal Kalender</em>, unduh Matriks PDF/Excel, dan cetak surat panggilan bila ada siswa melewati batas Alpa.</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>Solusi Cepat Kendala Pengguna</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Kendala yang Muncul</th><th>Penyelesaian Cepat</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><strong>Scanner USB tidak mengisi kolom</strong></td><td>Pastikan tab <strong>USB / Manual</strong> aktif, kabel USB terpasang rapat, dan klik sekali pada kotak input sebelum memindai ulang.</td></tr>
+              <tr><td><strong>Kartu siswa tertinggal atau rusak</strong></td><td>Ketik 10 digit NISN siswa pada kolom input manual lalu tekan <strong>Enter</strong>. Cetak ulang kartunya lewat menu <em>Cetak Kartu QR</em>.</td></tr>
+              <tr><td><strong>Kamera QR tidak mau menyala</strong></td><td>Pastikan izin kamera browser dipilih <strong>Allow / Izinkan</strong>, kamera tidak sedang dipakai aplikasi lain, dan alamat memakai <strong>HTTPS</strong>.</td></tr>
+              <tr><td><strong>Ukuran cetak kartu QR kurang pas</strong></td><td>Pada dialog cetak PDF browser, pilih ukuran kertas <strong>A4</strong> dan setel skala cetak ke <strong>100%</strong> (bukan <em>Fit to page</em>).</td></tr>
+              <tr><td><strong>Pengguna lupa kata sandi</strong></td><td>Minta Admin membuka menu <em>Manajemen User &amp; Role</em>, klik <strong>Edit</strong> pada akun tersebut, lalu isikan kata sandi baru.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- GITHUB PAGES -->
+      <section class="chapter" id="github-pages">
+        <div class="chapter-head">
+          <div class="chapter-num">GH</div>
+          <h2>Cara Upload Halaman Panduan Ini ke GitHub Pages</h2>
+        </div>
+        <p>Halaman ini berdiri sendiri (1 file HTML penuh tanpa CDN eksternal), sehingga langsung siap dipakai di <strong>GitHub Pages</strong>:</p>
+        <ol>
+          <li>Buat repositori baru di GitHub (misalnya: <code class="inline">panduan-presensia</code>), pilih <strong>Public</strong>.</li>
+          <li>Ubah nama file HTML ini menjadi <strong><code class="inline">index.html</code></strong>, lalu unggah ke repositori tersebut.</li>
+          <li>Buka menu <strong>Settings &rarr; Pages</strong> di repositori GitHub.</li>
+          <li>Pada bagian <em>Build and deployment</em>, pilih Source: <strong>Deploy from a branch</strong>, Branch: <strong><code class="inline">main</code></strong>, Folder: <strong><code class="inline">/ (root)</code></strong>, lalu klik <strong>Save</strong>.</li>
+          <li>Tunggu sekitar 1 menit; website panduan siap diakses di alamat <code class="inline">https://USERNAME.github.io/panduan-presensia/</code>.</li>
+        </ol>
+        <label class="check-row"><input type="checkbox" data-check="c8"><span><strong>Ceklis 8:</strong> Panduan sudah diunggah sebagai <code class="inline">index.html</code> di GitHub Pages.</span></label>
+      </section>
+
+      <footer class="page-foot">
+        © 2026 opit_espero - Hak Cipta Dilindungi
+      </footer>
+    </main>
+  </div>
+
+  <script>
+    // Mobile sidebar drawer
+    const menuBtn = document.getElementById('menuToggle');
+    const sidebar = document.getElementById('sidebarNav');
+    if (menuBtn && sidebar) {
+      menuBtn.addEventListener('click', () => {
+        const open = sidebar.classList.toggle('open');
+        menuBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      });
+      sidebar.querySelectorAll('a').forEach(a => {
+        a.addEventListener('click', () => {
+          sidebar.classList.remove('open');
+          menuBtn.setAttribute('aria-expanded', 'false');
+        });
+      });
+    }
+
+    // Copy buttons for every terminal code block
+    document.querySelectorAll('.btn-copy').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const pre = btn.closest('.code-card').querySelector('pre');
+        const text = pre ? pre.textContent : '';
+        const markDone = () => {
+          const orig = btn.textContent;
+          btn.textContent = 'Tersalin!';
+          btn.classList.add('copied');
+          setTimeout(() => { btn.textContent = orig; btn.classList.remove('copied'); }, 1500);
+        };
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(markDone).catch(() => fallbackCopy(text, markDone));
+        } else {
+          fallbackCopy(text, markDone);
+        }
+      });
+    });
+
+    function fallbackCopy(text, cb) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); } catch (_) {}
+      document.body.removeChild(ta);
+      cb();
+    }
+
+    // Persistent checklist progress tracker
+    const STORAGE_KEY = 'presensia_install_checklist_v141';
+    const checks = Array.from(document.querySelectorAll('input[data-check]'));
+    const progFill = document.getElementById('progFill');
+    const progText = document.getElementById('progText');
+
+    function loadProgress() {
+      let saved = {};
+      try { saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'); } catch (_) {}
+      checks.forEach(ch => {
+        ch.checked = !!saved[ch.dataset.check];
+        ch.closest('.check-row').classList.toggle('done', ch.checked);
+      });
+      updateProgressUI();
+    }
+    function saveProgress() {
+      const data = {};
+      checks.forEach(ch => {
+        data[ch.dataset.check] = ch.checked;
+        ch.closest('.check-row').classList.toggle('done', ch.checked);
+      });
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(data)); } catch (_) {}
+      updateProgressUI();
+    }
+    function updateProgressUI() {
+      const done = checks.filter(c => c.checked).length;
+      const pct = checks.length ? Math.round((done / checks.length) * 100) : 0;
+      progFill.style.width = pct + '%';
+      progText.textContent = `${done} / ${checks.length} selesai`;
+    }
+    checks.forEach(ch => ch.addEventListener('change', saveProgress));
+    document.getElementById('resetProg').addEventListener('click', () => {
+      checks.forEach(c => c.checked = false);
+      saveProgress();
+    });
+    loadProgress();
+
+    // Active section highlight in sidebar
+    const navLinks = Array.from(document.querySelectorAll('.nav-list a'));
+    const sections = navLinks.map(a => document.querySelector(a.getAttribute('href'))).filter(Boolean);
+    function updateActiveNav() {
+      let current = sections[0];
+      const y = window.scrollY + 120;
+      for (const s of sections) {
+        if (s.offsetTop <= y) current = s;
+      }
+      navLinks.forEach(a => a.classList.toggle('active', current && a.getAttribute('href') === '#' + current.id));
+    }
+    window.addEventListener('scroll', updateActiveNav, { passive: true });
+    updateActiveNav();
+  </script>
+</body>
+</html>
